@@ -131,34 +131,37 @@ python run_pipeline.py --steps main ablation analysis --final-test
 ## 8. 待完成的程式工作與分工
 
 **範圍：** 我們只負責程式。要交付的是程式碼、結果表和圖（`outputs/`），以及符合規定的 GitHub repo（程式、資料取得方式、簡短 README）。論文和投影片由其他組員負責。
+**順序：** **哲寧先做，全部完成後交給傳熙**。傳熙的工作會用到哲寧的結果，最後由傳熙凍結設計、跑測試段、確認可以重現。
 **執行時間參考：** data 約 3 分鐘、tune 約 10 分鐘、main / ablation 各幾分鐘。重跑的成本很低，所以有改動時直接重跑就好。
 
-### 哲寧：實驗與評估
+### 第一棒：哲寧（資料、防洩漏、主要實驗）
 | # | 工作 | 產出 |
 |---|---|---|
-| A1 | 等傳熙完成 B2 後，重跑 `main`（累積報酬圖已經加上 vol_60d、修好 y 軸） | `main_results_val`、`cum_returns_val.png` |
-| A2 | 跑 `ablation`：Set A/B/C、逐群移除、**C - size/price**（估計存活者偏差的貢獻）、**C - risk**（拿掉波動度還剩多少能力） | `ablation_val.csv`、`ablation_slices_val.csv` |
-| A3 | 跑 `analysis`：permutation importance + forest plot、規模/年度分段、誤差案例 | `perm_importance_val`、`slices_val`、`error_cases_val` |
-| A4 | **新增：波動度中性的評估。** 在 `metrics.evaluate` 加一個指標：每月把 score 對 vol_60d 做截面回歸，用殘差算 IC（或改成在 vol 五分位內算 IC 再平均），加進 main 主表。用來直接回答「扣掉波動度之後，模型還有沒有選股能力」 | 主表新增 `vol_neutral_ic` 欄 |
-| A5 | **新增：成本和組合敏感度。** 單邊成本 0 / 10 / 20 / 50 bps，加上多空組合（`backtest.portfolio_returns(long_short=True)` 已經支援），輸出一張補充表 | `cost_sensitivity_val.csv` |
-| A6 | 跑 `walkforward`，**新增**把 vol_60d 排序和 GBM（raw）也放進 walk-forward，比較 2008 / 2020 / 2022 三個市場階段 | `walkforward_*.csv`、累積報酬圖 |
-| A7 | **新增：CV 折間的 paired test。** 把每個方法 5 折的指標做 paired t-test（PDF p.14 的範例格式），輸出 Ours 對各 baseline 的 p 值 | `cv_paired_tests.csv` |
-| A8 | 看完 A2–A7 和傳熙的 B3 結果後，**凍結所有設計**（特徵集、label、參數、baseline）。之後跑 `--steps main ablation analysis --final-test`，**只跑一次** | `*_test.csv`、`*_test.png` |
-| A9 | 把最終結果（包括測試段）更新到 README 第 5–7 節，把 `outputs/` 的表和圖交給寫論文的人 | 更新後的 README |
+| A1 | **資料排除清單：** 在 `config.py` 加 `EXCLUDE = [("JCI", "2007-07")]`（Tyco 分拆沒有還原），`data` 步驟自動排除。重跑 `data`，記錄排除前後的差異 | `config.py`、更新後的 panel |
+| A2 | **防洩漏的單元測試**（`tests/`，用 pytest）：(1) 改動 *t* 之後的價格，*t* 的特徵必須完全不變；(2) label 剛好等於 *t+2…t+22* 的報酬；(3) CV 每一折的驗證月份都在訓練月份之後，而且中間有 1 個月的 gap；(4) 截面標準化只用同一個月的資料 | `tests/test_leakage.py`，全部通過 |
+| A3 | 重跑 `main`（累積報酬圖已經加上 vol_60d、修好 y 軸） | `main_results_val`、`cum_returns_val.png` |
+| A4 | 跑 `ablation`：Set A/B/C、逐群移除、**C - size/price**（估計存活者偏差的貢獻）、**C - risk**（拿掉波動度還剩多少能力） | `ablation_val.csv`、`ablation_slices_val.csv` |
+| A5 | 跑 `analysis`：permutation importance + forest plot、規模/年度分段、誤差案例 | `perm_importance_val`、`slices_val`、`error_cases_val` |
+| A6 | **波動度中性的評估：** 在 `metrics.evaluate` 加一個指標：每月把 score 對 vol_60d 做截面回歸，用殘差算 IC（或改成在 vol 五分位內算 IC 再平均），加進 main 主表。用來直接回答「扣掉波動度之後，模型還有沒有選股能力」 | 主表新增 `vol_neutral_ic` 欄 |
+| A7 | **成本和組合敏感度：** 單邊成本 0 / 10 / 20 / 50 bps，加上多空組合（`backtest.portfolio_returns(long_short=True)` 已經支援），輸出一張補充表 | `cost_sensitivity_val.csv` |
+| A8 | **CV 折間的 paired test：** 把每個方法 5 折的指標做 paired t-test（PDF p.14 的範例格式），輸出 Ours 對各 baseline 的 p 值 | `cv_paired_tests.csv` |
+| A9 | 跑 `walkforward`，並把 vol_60d 排序和 GBM（raw）也放進 walk-forward，比較 2008 / 2020 / 2022 三個市場階段 | `walkforward_*.csv`、累積報酬圖 |
 
-### 傳熙：資料品質、可靠性與延伸
+**交接：** 哲寧完成 A1–A9 後 push，在 README 第 6–7 節補上新的驗證段結果，再交給傳熙。
+
+### 第二棒：傳熙（延伸實驗、定案、最終測試、重現）
 | # | 工作 | 產出 |
 |---|---|---|
-| B1 | **新增：防洩漏的單元測試**（`tests/`，用 pytest）：(1) 改動 *t* 之後的價格，*t* 的特徵必須完全不變；(2) label 剛好等於 *t+2…t+22* 的報酬；(3) CV 每一折的驗證月份都在訓練月份之後，而且中間有 1 個月的 gap；(4) 截面標準化只用同一個月的資料 | `tests/test_leakage.py`，全部通過 |
-| B2 | **新增：資料排除清單。** 在 `config.py` 加 `EXCLUDE = [("JCI", "2007-07")]`（Tyco 分拆沒有還原），`data` 步驟自動排除。重跑 `data`，記錄排除前後的差異。**最先做這項，哲寧再開始 A1** | `config.py`、更新後的 panel |
-| B3 | **新增：風險調整 label 實驗。** 加 `LABEL_MODE = "raw" \| "vol_adj"`，`vol_adj` 改成用 `fwd_ret / vol_60d` 排名取前 20%。在驗證段跑 main，看 PR-AUC 被波動度灌高的問題會不會消失 | `main_results_val_voladj.csv` |
-| B4 | **新增：加強誤差分析。** 在 `error_cases` 加上持有期間的實際波動、前一個月的報酬、和月度 IC 的關係；畫「殘差 vs 特徵」或「殘差 vs 時間」的圖，找出誤差的共同模式 | 擴充後的 `error_cases_*.csv`、殘差圖 |
-| B5 | （可選）**產業分段：** 從公開的 S&P 500 成分股清單取得 GICS 產業，存成 `data/sectors.csv`，加進 `slice_performance` | 產業分段表 |
-| B6 | （可選）**MLP 延伸：** 用 sklearn `MLPClassifier` 加一個小型神經網路，對照 Gu et al. (2020)。要用同樣的切分和 CV | 主表新增一列 |
-| B7 | **新增：輸出給寫論文的人。** `save_table` 同時輸出 LaTeX 版（`outputs/tables/*.tex`，最佳值粗體）；寫一個從頭重現所有結果的腳本（`run_all.ps1` 或 `Makefile`）；`requirements.txt` 鎖定版本 | `.tex` 表、重現腳本 |
-| B8 | 等哲寧完成 A9 後，整理 repo（`.gitignore` 排除快取），在乾淨環境 clone 下來從頭跑一次，確認所有結果都能重現 | 重現確認 |
+| B1 | **風險調整 label 實驗：** 加 `LABEL_MODE = "raw" \| "vol_adj"`，`vol_adj` 改成用 `fwd_ret / vol_60d` 排名取前 20%。在驗證段跑 main，和哲寧 A3、A6 的結果比較，看 PR-AUC 被波動度灌高的問題會不會消失 | `main_results_val_voladj.csv` |
+| B2 | **加強誤差分析：** 用哲寧 A5 的結果當基礎，在 `error_cases` 加上持有期間的實際波動、前一個月的報酬、和月度 IC 的關係；畫「殘差 vs 特徵」或「殘差 vs 時間」的圖，找出誤差的共同模式 | 擴充後的 `error_cases_*.csv`、殘差圖 |
+| B3 | （可選）**產業分段：** 從公開的 S&P 500 成分股清單取得 GICS 產業，存成 `data/sectors.csv`，加進 `slice_performance` | 產業分段表 |
+| B4 | （可選）**MLP 延伸：** 用 sklearn `MLPClassifier` 加一個小型神經網路，對照 Gu et al. (2020)。要用同樣的切分和 CV | 主表新增一列 |
+| B5 | **凍結所有設計**（特徵集、label、參數、baseline），確認之後不再修改。然後跑 `--steps main ablation analysis --final-test`，**只跑一次** | `*_test.csv`、`*_test.png` |
+| B6 | **輸出給寫論文的人：** `save_table` 同時輸出 LaTeX 版（`outputs/tables/*.tex`，最佳值粗體）；寫一個從頭重現所有結果的腳本（`run_all.ps1` 或 `Makefile`）；`requirements.txt` 鎖定版本 | `.tex` 表、重現腳本 |
+| B7 | 把最終結果（包括測試段）更新到 README 第 5–7 節，把 `outputs/` 的表和圖交給寫論文的人 | 更新後的 README |
+| B8 | 整理 repo（`.gitignore` 排除快取），在乾淨環境 clone 下來從頭跑一次，確認所有結果都能重現 | 重現確認 |
 
-**先後順序：** 傳熙 B2 → 哲寧 A1–A7（傳熙同時做 B3、B4）→ 哲寧 A8、A9 → 傳熙 B8。B1、B5、B6、B7 不受順序限制，隨時可以做。
+**先後順序：** 哲寧 A1 → A2–A9 → 交接 → 傳熙 B1–B4 → B5（測試段只跑一次）→ B6–B8。
 
 ---
 
