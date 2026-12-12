@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Cached data (rebuilt by `python run_pipeline.py --steps data`; raw CSV comes from kagglehub)
+data/
+*.pkl
+*.csv.gz
+
+# Run logs (contain local paths)
+outputs/*_log.txt
+
+# Course material
+*.pdf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

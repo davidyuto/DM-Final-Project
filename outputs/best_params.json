@@ -1,0 +1,6 @@
+{
+  "max_depth": 2,
+  "learning_rate": 0.01,
+  "min_samples_leaf": 500,
+  "max_iter": 780
+}

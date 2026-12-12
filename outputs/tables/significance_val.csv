@@ -1,0 +1,13 @@
+series,comparison,mean_diff,nw_t,p_value,boot_ci_lo,boot_ci_hi,n_months
+ic,Ours (GBM + features) - Random,0.0473,1.9279,0.0539,-0.0081,0.0744,60
+net,Ours (GBM + features) - Random,0.0131,2.9685,0.0030,0.0039,0.0180,60
+ic,Ours (GBM + features) - 12-1 momentum,0.0627,1.4354,0.1512,-0.0297,0.1117,60
+net,Ours (GBM + features) - 12-1 momentum,0.0104,2.0349,0.0419,-0.0001,0.0159,60
+ic,Ours (GBM + features) - Volatility (vol_60d),0.0022,0.2756,0.7829,-0.0145,0.0185,60
+net,Ours (GBM + features) - Volatility (vol_60d),0.0011,1.2129,0.2252,-0.0010,0.0027,60
+ic,Ours (GBM + features) - Single-feature LR,0.0627,1.4354,0.1512,-0.0297,0.1117,60
+net,Ours (GBM + features) - Single-feature LR,0.0104,2.0349,0.0419,-0.0001,0.0159,60
+ic,Ours (GBM + features) - Random forest (raw),0.0035,1.0336,0.3013,-0.0022,0.0106,60
+net,Ours (GBM + features) - Random forest (raw),0.0010,1.8728,0.0611,0.0000,0.0018,60
+ic,Ours (GBM + features) - GBM (raw),0.0027,0.7951,0.4266,-0.0029,0.0104,60
+net,Ours (GBM + features) - GBM (raw),0.0006,0.9973,0.3186,-0.0007,0.0013,60

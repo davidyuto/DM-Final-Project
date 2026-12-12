@@ -1,0 +1,16 @@
+feature,group,hypothesis,expected_sign,ic_mean,ic_nw_t,mutual_info,sign_ok
+hl_range_1m,raw,-,0,0.0269,1.6008,0.0173,
+dvol_60d,risk,H3,-1,0.0272,1.5454,0.0168,False
+high52_ratio,pattern,H5,1,-0.0283,-1.7576,0.0104,False
+vol_60d,risk,H3,-1,0.0240,1.3901,0.0081,False
+max_ret_1m,pattern,H5,-1,0.0116,0.8617,0.0081,False
+beta_252d,risk,H3,-1,0.0087,0.4710,0.0077,False
+mom_12_1,momentum,H1,1,0.0051,0.3836,0.0072,True
+mom_6_1,momentum,H1,1,-0.0139,-1.1037,0.0069,False
+log_price,raw,-,0,-0.0574,-7.3593,0.0066,
+r_1w,reversal,H2,-1,-0.0143,-1.8885,0.0044,True
+log_dollar_vol,volume,H4,-1,-0.0459,-6.2800,0.0023,True
+vol_ratio_1_12,volume,H4,1,-0.0010,-0.1669,0.0015,False
+log_volume_1m,raw,-,0,-0.0126,-1.8275,0.0012,
+r_1m,reversal,H2,-1,-0.0213,-2.5008,0.0008,True
+skew_60d,pattern,H5,-1,-0.0013,-0.1819,0.0000,True
