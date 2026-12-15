@@ -53,6 +53,28 @@ def perf_stats(pr: pd.DataFrame) -> dict:
     }
 
 
+def cost_sensitivity(preds: dict[str, pd.DataFrame], costs=(0, 10, 20, 50)) -> pd.DataFrame:
+    """Net performance of each method's long-only and long-short book at several costs.
+
+    `breakeven_bps` = one-way cost at which the annual net excess return hits 0.
+    """
+    rows = []
+    for name, p in preds.items():
+        for ls in (False, True):
+            gross = portfolio_returns(p, cost_bps=0, long_short=ls)
+            traded = 2 * gross["turnover"]
+            edge = gross["excess_net"].mean()
+            for c in costs:
+                pr = portfolio_returns(p, cost_bps=c, long_short=ls)
+                st = perf_stats(pr)
+                rows.append({"method": name, "book": "long-short" if ls else "long-only",
+                             "cost_bps": c, "ann_ret_net": st["ann_ret_net"],
+                             "ann_excess_net": st["ann_excess_net"], "sharpe_net": st["sharpe_net"],
+                             "max_dd": st["max_dd"], "turnover": st["turnover"],
+                             "breakeven_bps": edge / traded.mean() * 1e4 if traded.mean() > 0 else np.nan})
+    return pd.DataFrame(rows)
+
+
 def market_stats(df: pd.DataFrame) -> dict:
     """Trivial baseline: equal-weight the whole eligible universe (no trading costs)."""
     m = df.groupby(level="date")["fwd_ret"].mean()

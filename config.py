@@ -40,6 +40,12 @@ MAX_STALE_DAYS = 5               # forward-fill limit for prices (suspensions)
 WINSOR = (0.01, 0.99)             # cross-sectional winsorize
 CS_NORMALIZE = "rank"             # "rank" -> (0,1] ranks, "zscore" -> z-scores
 
+# Known bad prices: (ticker, "YYYY-MM") = a one-day move in that month is a data error.
+# Every panel row whose feature look-back or label window touches that month is dropped.
+EXCLUDE = [
+    ("JCI", "2007-07"),           # -53% on 2007-07-02: Tyco spin-off not adjusted
+]
+
 # ----------------------------------------------------------------------------
 # §6.1 Validation protocol
 # ----------------------------------------------------------------------------
@@ -82,7 +88,7 @@ REGIMES = {
     "COVID crash": ("2020-02", "2020-06"),
     "Rate hikes 2022": ("2022-03", "2022-12"),
 }
-WALK_FORWARD_MIN_YEARS = 8        # first walk-forward training window
+WALK_FORWARD_MIN_YEARS = 7        # first training window 2001-2007 -> first test year 2008 (GFC)
 N_ERROR_CASES = 5
 
 # Figure style (validated default categorical palette, fixed order)

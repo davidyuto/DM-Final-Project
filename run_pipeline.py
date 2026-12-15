@@ -107,19 +107,21 @@ def step_main(args):
     d_train = select(panel, seg["train"])
     splitter = PurgedMonthlySplit()
 
-    rows, monthly, preds = [], {}, {}
+    rows, monthly, preds, cv_folds = [], {}, {}, {}
     for name, model in MD.build_models(params).items():
         _, folds = MD.cv_predict(model, d_train, splitter)
         fdf = pd.DataFrame(folds)
+        cv_folds[name] = fdf
         p = MD.fit_predict(model, d_fit, d_eval)
         res = M.evaluate(p)
         pr = B.portfolio_returns(p)
-        monthly[name] = {"ic": M.monthly_ic(p), "net": pr["net"]}
+        monthly[name] = {"ic": M.monthly_ic(p), "ic_vol_neutral": M.vol_neutral_ic(p), "net": pr["net"]}
         preds[name] = p
         rows.append({"method": name,
                      "cv_pr_auc": f"{fdf.pr_auc.mean():.3f} ± {fdf.pr_auc.std():.3f}",
                      "cv_p_at_20": f"{fdf.p_at_20.mean():.3f} ± {fdf.p_at_20.std():.3f}",
                      "cv_ic": f"{fdf.ic_mean.mean():.4f} ± {fdf.ic_mean.std():.4f}",
+                     "cv_vol_neutral_ic": f"{fdf.vol_neutral_ic.mean():.4f} ± {fdf.vol_neutral_ic.std():.4f}",
                      **{f"{ev}_{k}": v for k, v in res.items()},
                      "meets_threshold": M.decision_rule(res)})
     mk = B.market_stats(d_eval)
@@ -132,9 +134,15 @@ def step_main(args):
     for name in monthly:
         if name == ours:
             continue
-        for what in ("ic", "net"):
+        for what in ("ic", "ic_vol_neutral", "net"):
             tests.append({"series": what, **M.paired_test(monthly[ours][what], monthly[name][what], ours, name)})
     save_table(pd.DataFrame(tests), f"significance_{ev}")
+
+    # Same comparison on the 5 CV folds (paired t-test across folds)
+    save_table(M.cv_paired_tests(cv_folds, ours, metrics=("pr_auc", "p_at_20", "ic_mean", "vol_neutral_ic")),
+               "cv_paired_tests")
+    # Costs 0/10/20/50 bps, long-only and long-short
+    save_table(B.cost_sensitivity(preds), f"cost_sensitivity_{ev}")
 
     cum = {k: v["net"] for k, v in monthly.items() if k in (ours, "12-1 momentum", "Volatility (vol_60d)", "GBM (raw)")}
     cum["EW market"] = d_eval.groupby(level="date")["fwd_ret"].mean()
@@ -156,6 +164,7 @@ def step_ablation(args):
         rows.append({"feature_set": name,
                      "cv_pr_auc_mean": fdf.pr_auc.mean(), "cv_pr_auc_std": fdf.pr_auc.std(),
                      "cv_p_at_20_mean": fdf.p_at_20.mean(), "cv_ic_mean": fdf.ic_mean.mean(),
+                     "cv_vol_neutral_ic_mean": fdf.vol_neutral_ic.mean(),
                      **{f"{ev}_{k}": v for k, v in res.items()},
                      "features_used": ",".join(model.used_features_)})
         if name.startswith("Set"):
@@ -185,14 +194,33 @@ def step_analysis(args):
 def step_walkforward(args):
     panel = load_panel()
     params = load_params()
-    factory = lambda: MD.SklearnScorer(MD.make_hgb(**params), F.SET_C, "Ours")
-    pred = A.walk_forward(factory, panel)
-    pred.to_pickle(C.DATA_DIR / "pred_walkforward.pkl")
-    save_table(pd.DataFrame([M.evaluate(pred)]), "walkforward_overall")
-    save_table(A.slice_performance(pred), "walkforward_slices")
-    P.cumulative_returns({"Ours (walk-forward)": B.portfolio_returns(pred)["net"],
-                          "EW market": pred.groupby(level="date")["fwd_ret"].mean()},
-                         name="cum_returns_walkforward")
+    # Without --final-test, stop at the end of the validation segment: the test years
+    # (incl. 2022) are only evaluated in the single final run.
+    seg = outer_split(panel)
+    last = None if args.final_test else pd.Timestamp(seg["val"][-1]).year
+    ev = "test" if args.final_test else "val"
+    factories = {
+        "Ours (GBM + features)": lambda: MD.SklearnScorer(MD.make_hgb(**params), F.SET_C, "Ours"),
+        "GBM (raw)": lambda: MD.SklearnScorer(MD.make_hgb(**params), F.SET_A, "GBM raw"),
+        "Volatility (vol_60d)": lambda: MD.RuleScorer("vol_60d", +1),
+    }
+    overall, slices, regimes, cum = [], [], [], {}
+    for name, factory in factories.items():
+        pred = A.walk_forward(factory, panel, last_year=last)
+        if name.startswith("Ours"):
+            pred.to_pickle(C.DATA_DIR / "pred_walkforward.pkl")
+        res = M.evaluate(pred)
+        overall.append({"method": name, **res, "meets_threshold": M.decision_rule(res)})
+        slices.append(A.slice_performance(pred).assign(method=name))
+        regimes.append(A.regime_returns(pred).assign(method=name))
+        cum[name] = B.portfolio_returns(pred)["net"]
+    cum["EW market"] = pred.groupby(level="date")["fwd_ret"].mean()
+    save_table(pd.DataFrame(overall), f"walkforward_overall_{ev}")
+    save_table(pd.concat(slices).pivot(index="slice", columns="method", values=["ic_mean", "vol_neutral_ic"])
+               .reindex(slices[0]["slice"]), f"walkforward_slices_{ev}", index=True)
+    save_table(pd.concat(regimes)[["regime", "method", "n_months", "cum_net", "cum_mkt", "excess", "ic_mean"]],
+               f"walkforward_regimes_{ev}")
+    P.cumulative_returns(cum, name=f"cum_returns_walkforward_{ev}")
 
 
 STEPS = {"data": step_data, "eda": step_eda, "tune": step_tune, "main": step_main,
