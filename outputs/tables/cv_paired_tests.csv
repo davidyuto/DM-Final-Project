@@ -1,0 +1,25 @@
+comparison,metric,mean_ours,mean_other,mean_diff,sd_diff,t,p_value,folds_ours_better
+Ours (GBM + features) - Random,pr_auc,0.2894,0.2014,0.0880,0.0146,13.5137,0.0002,5/5
+Ours (GBM + features) - Random,p_at_20,0.3142,0.1984,0.1158,0.0126,20.5798,0.0000,5/5
+Ours (GBM + features) - Random,ic_mean,0.0372,-0.0058,0.0430,0.0407,2.3639,0.0773,5/5
+Ours (GBM + features) - Random,vol_neutral_ic,0.0375,-0.0061,0.0436,0.0261,3.7323,0.0203,5/5
+Ours (GBM + features) - 12-1 momentum,pr_auc,0.2894,0.2302,0.0592,0.0232,5.7120,0.0046,5/5
+Ours (GBM + features) - 12-1 momentum,p_at_20,0.3142,0.2476,0.0666,0.0299,4.9903,0.0075,5/5
+Ours (GBM + features) - 12-1 momentum,ic_mean,0.0372,0.0065,0.0308,0.0614,1.1207,0.3251,3/5
+Ours (GBM + features) - 12-1 momentum,vol_neutral_ic,0.0375,0.0095,0.0280,0.0369,1.6977,0.1648,4/5
+Ours (GBM + features) - Volatility (vol_60d),pr_auc,0.2894,0.2769,0.0125,0.0054,5.1529,0.0067,5/5
+Ours (GBM + features) - Volatility (vol_60d),p_at_20,0.3142,0.3056,0.0086,0.0079,2.4286,0.0721,4/5
+Ours (GBM + features) - Volatility (vol_60d),ic_mean,0.0372,0.0206,0.0166,0.0082,4.5140,0.0107,5/5
+Ours (GBM + features) - Volatility (vol_60d),vol_neutral_ic,0.0375,0.0000,0.0375,0.0187,4.4804,0.0110,5/5
+Ours (GBM + features) - Single-feature LR,pr_auc,0.2894,0.2128,0.0766,0.0232,7.3835,0.0018,5/5
+Ours (GBM + features) - Single-feature LR,p_at_20,0.3142,0.2230,0.0912,0.0243,8.3820,0.0011,5/5
+Ours (GBM + features) - Single-feature LR,ic_mean,0.0372,-0.0225,0.0597,0.0511,2.6136,0.0592,4/5
+Ours (GBM + features) - Single-feature LR,vol_neutral_ic,0.0375,-0.0246,0.0621,0.0213,6.5237,0.0029,5/5
+Ours (GBM + features) - Random forest (raw),pr_auc,0.2894,0.2849,0.0045,0.0028,3.5829,0.0231,5/5
+Ours (GBM + features) - Random forest (raw),p_at_20,0.3142,0.3076,0.0066,0.0031,4.7877,0.0087,5/5
+Ours (GBM + features) - Random forest (raw),ic_mean,0.0372,0.0371,0.0001,0.0065,0.0509,0.9619,3/5
+Ours (GBM + features) - Random forest (raw),vol_neutral_ic,0.0375,0.0337,0.0038,0.0107,0.8024,0.4673,3/5
+Ours (GBM + features) - GBM (raw),pr_auc,0.2894,0.2849,0.0044,0.0027,3.6692,0.0214,5/5
+Ours (GBM + features) - GBM (raw),p_at_20,0.3142,0.3089,0.0053,0.0034,3.4717,0.0255,5/5
+Ours (GBM + features) - GBM (raw),ic_mean,0.0372,0.0386,-0.0014,0.0040,-0.7899,0.4738,2/5
+Ours (GBM + features) - GBM (raw),vol_neutral_ic,0.0375,0.0375,0.0000,0.0092,0.0112,0.9916,3/5

@@ -1,13 +1,19 @@
 series,comparison,mean_diff,nw_t,p_value,boot_ci_lo,boot_ci_hi,n_months
-ic,Ours (GBM + features) - Random,0.0473,1.9279,0.0539,-0.0081,0.0744,60
-net,Ours (GBM + features) - Random,0.0131,2.9685,0.0030,0.0039,0.0180,60
-ic,Ours (GBM + features) - 12-1 momentum,0.0627,1.4354,0.1512,-0.0297,0.1117,60
-net,Ours (GBM + features) - 12-1 momentum,0.0104,2.0349,0.0419,-0.0001,0.0159,60
-ic,Ours (GBM + features) - Volatility (vol_60d),0.0022,0.2756,0.7829,-0.0145,0.0185,60
-net,Ours (GBM + features) - Volatility (vol_60d),0.0011,1.2129,0.2252,-0.0010,0.0027,60
-ic,Ours (GBM + features) - Single-feature LR,0.0627,1.4354,0.1512,-0.0297,0.1117,60
-net,Ours (GBM + features) - Single-feature LR,0.0104,2.0349,0.0419,-0.0001,0.0159,60
-ic,Ours (GBM + features) - Random forest (raw),0.0035,1.0336,0.3013,-0.0022,0.0106,60
-net,Ours (GBM + features) - Random forest (raw),0.0010,1.8728,0.0611,0.0000,0.0018,60
-ic,Ours (GBM + features) - GBM (raw),0.0027,0.7951,0.4266,-0.0029,0.0104,60
-net,Ours (GBM + features) - GBM (raw),0.0006,0.9973,0.3186,-0.0007,0.0013,60
+ic,Ours (GBM + features) - Random,0.0472,1.9244,0.0543,-0.0083,0.0743,60
+ic_vol_neutral,Ours (GBM + features) - Random,0.0198,1.5995,0.1097,-0.0050,0.0318,60
+net,Ours (GBM + features) - Random,0.0129,2.9763,0.0029,0.0039,0.0177,60
+ic,Ours (GBM + features) - 12-1 momentum,0.0626,1.4337,0.1517,-0.0301,0.1114,60
+ic_vol_neutral,Ours (GBM + features) - 12-1 momentum,0.0198,0.7022,0.4825,-0.0420,0.0482,60
+net,Ours (GBM + features) - 12-1 momentum,0.0102,2.0216,0.0432,0.0000,0.0154,60
+ic,Ours (GBM + features) - Volatility (vol_60d),0.0021,0.2660,0.7903,-0.0145,0.0183,60
+ic_vol_neutral,Ours (GBM + features) - Volatility (vol_60d),0.0190,1.4148,0.1571,-0.0105,0.0363,60
+net,Ours (GBM + features) - Volatility (vol_60d),0.0010,0.9458,0.3443,-0.0014,0.0028,60
+ic,Ours (GBM + features) - Single-feature LR,0.0626,1.4337,0.1517,-0.0301,0.1114,60
+ic_vol_neutral,Ours (GBM + features) - Single-feature LR,0.0198,0.7022,0.4825,-0.0420,0.0482,60
+net,Ours (GBM + features) - Single-feature LR,0.0102,2.0216,0.0432,0.0000,0.0154,60
+ic,Ours (GBM + features) - Random forest (raw),0.0036,1.0638,0.2874,-0.0019,0.0108,60
+ic_vol_neutral,Ours (GBM + features) - Random forest (raw),-0.0001,-0.0112,0.9910,-0.0074,0.0129,60
+net,Ours (GBM + features) - Random forest (raw),0.0013,2.3596,0.0183,0.0002,0.0020,60
+ic,Ours (GBM + features) - GBM (raw),0.0026,0.7444,0.4566,-0.0031,0.0104,60
+ic_vol_neutral,Ours (GBM + features) - GBM (raw),0.0002,0.0273,0.9782,-0.0085,0.0135,60
+net,Ours (GBM + features) - GBM (raw),0.0006,1.0453,0.2959,-0.0007,0.0013,60

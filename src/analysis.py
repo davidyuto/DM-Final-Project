@@ -121,18 +121,42 @@ def residual_by_month(pred: pd.DataFrame) -> pd.Series:
 # ----------------------------------------------------------------------------
 # Robustness: walk-forward, retrained every year (expanding window)
 # ----------------------------------------------------------------------------
-def walk_forward(model_factory, df: pd.DataFrame, min_years: int = C.WALK_FORWARD_MIN_YEARS):
+def walk_forward(model_factory, df: pd.DataFrame, min_years: int = C.WALK_FORWARD_MIN_YEARS,
+                 last_year: int | None = None):
+    """Retrain every January on all earlier years; predict that year.
+
+    `last_year` caps the evaluated years (keeps the test segment untouched).
+    """
     dates = df.index.get_level_values("date")
     years = sorted(dates.year.unique())
     months = np.sort(np.unique(dates))
     preds = []
     for y in years[min_years:]:
+        if last_year is not None and y > last_year:
+            break
         tr_m = purge_tail(months[pd.DatetimeIndex(months).year < y])
         te_m = months[pd.DatetimeIndex(months).year == y]
         model = model_factory()
         d_tr, d_te = select(df, tr_m), select(df, te_m)
         model.fit(d_tr)
-        keep = ["label", "fwd_ret", "fwd_rank", "dollar_vol_raw"]
+        keep = ["label", "fwd_ret", "fwd_rank", "dollar_vol_raw", "vol_60d"]
         preds.append(d_te[keep].assign(score=model.score(d_te)))
         print(f"[walk-forward] {y}: train {len(d_tr):,} rows, test {len(d_te):,} rows")
     return pd.concat(preds)
+
+
+def regime_returns(pred: pd.DataFrame) -> pd.DataFrame:
+    """Cumulative net return of the top-20% book vs the EW market in each C.REGIMES window."""
+    from src.backtest import portfolio_returns
+    pr = portfolio_returns(pred)
+    rows = []
+    for name, (a, b) in C.REGIMES.items():
+        w = pr[(pr.index >= pd.Timestamp(a)) & (pr.index <= pd.Timestamp(b) + pd.offsets.MonthEnd(0))]
+        if len(w) == 0:
+            continue
+        rows.append({"regime": name, "n_months": len(w),
+                     "cum_net": float((1 + w["net"]).prod() - 1),
+                     "cum_mkt": float((1 + w["mkt"]).prod() - 1),
+                     "excess": float((1 + w["net"]).prod() - (1 + w["mkt"]).prod()),
+                     "ic_mean": float(M.monthly_ic(pred.loc[w.index]).mean())})
+    return pd.DataFrame(rows)

@@ -134,6 +134,7 @@ def build_panel(w: dict[str, pd.DataFrame]) -> pd.DataFrame:
     panel.index.names = ["date", "ticker"]
 
     panel = panel[panel["eligible"].fillna(False).astype(bool)].drop(columns="eligible")
+    panel = drop_excluded(panel, px.index, me)
     panel = panel.dropna(subset=["mom_12_1"])        # 13-month history requirement
     panel = panel.dropna(subset=["fwd_ret"])          # last month / delisted -> no label
     n = panel.groupby(level="date")["fwd_ret"].transform("size")
@@ -142,6 +143,32 @@ def build_panel(w: dict[str, pd.DataFrame]) -> pd.DataFrame:
     print(f"[panel] {len(panel):,} rows, {panel.index.get_level_values('date').nunique()} months, "
           f"positive rate {panel['label'].mean():.3f}")
     return panel
+
+
+def drop_excluded(panel: pd.DataFrame, cal: pd.DatetimeIndex, me: np.ndarray,
+                  exclude=C.EXCLUDE) -> pd.DataFrame:
+    """Drop rows of `C.EXCLUDE` tickers whose windows contain a bad price.
+
+    A price error on day b reaches the features at month-end p if p - LOOKBACK <= b <= p
+    (the longest look-back is 252 days, plus the forward-fill limit), and the label at p
+    if p + 1 <= b <= p + SKIP + HORIZON. So the affected p lie in [b - 22, b + 257].
+    """
+    if not exclude:
+        return panel
+    lookback = 252 + C.MAX_STALE_DAYS
+    fwd = C.SKIP_DAYS + C.HORIZON_DAYS
+    months = cal.to_period("M")
+    drop = []
+    for ticker, month in exclude:
+        pos = np.flatnonzero(months == pd.Period(month, "M"))
+        if len(pos) == 0:
+            continue
+        hit = (me >= pos.min() - fwd) & (me <= pos.max() + lookback)
+        drop += [(d, ticker) for d in cal[me[hit]]]
+    mask = panel.index.isin(drop)
+    print(f"[panel] EXCLUDE: dropped {mask.sum()} rows "
+          f"({', '.join(f'{t} {m}' for t, m in exclude)})")
+    return panel[~mask]
 
 
 def add_label(panel: pd.DataFrame, q: float = C.TOP_Q) -> pd.DataFrame:

@@ -73,6 +73,13 @@ def cumulative_returns(series: dict[str, pd.Series], name="cum_returns"):
     for label, r in series.items():
         ax.plot((1 + r).cumprod(), label=label)
     ax.set_yscale("log")
+    # explicit "nice" ticks: the default log locator leaves a 1x-3x range with a single tick
+    lo, hi = ax.get_ylim()
+    nice = [m * 10.0 ** e for e in range(-2, 4) for m in (1, 1.5, 2, 3, 5, 7)]
+    ticks = [t for t in nice if lo <= t <= hi]
+    while len(ticks) > 8:
+        ticks = ticks[::2]
+    ax.yaxis.set_major_locator(matplotlib.ticker.FixedLocator(ticks))
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
     ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.set_ylabel("Growth of $1 (log scale)")
@@ -90,7 +97,7 @@ def forest_plot(imp: pd.DataFrame, name="perm_importance"):
     ax.scatter(d["ic_drop"], y, color=color, s=18, zorder=3)
     ax.axvline(0, color=C.INK_2, lw=0.8)
     ax.set_yticks(y, d["feature"])
-    ax.set_xlabel("Drop in mean monthly IC when shuffled [95% block-bootstrap CI]")
+    ax.set_xlabel("Drop in mean monthly IC when shuffled\n[95% block-bootstrap CI]")
     _save(fig, name)
 
 

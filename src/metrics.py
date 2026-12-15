@@ -35,6 +35,33 @@ def monthly_ic(df: pd.DataFrame, score: str = "score") -> pd.Series:
     ).dropna()
 
 
+def vol_col(df: pd.DataFrame) -> str | None:
+    # the normalised feature the models see (winsorised, NaN -> median), not raw_vol_60d
+    return "vol_60d" if "vol_60d" in df.columns else None
+
+
+def vol_neutral_ic(df: pd.DataFrame, score: str = "score", vol: str | None = None) -> pd.Series:
+    """Monthly IC of the part of the score that volatility does not explain.
+
+    Each month: regress rank(score) on rank(vol_60d) across stocks and take the
+    Spearman IC of the residual with fwd_ret. A score that is just volatility
+    has a constant residual and gets IC 0.
+    """
+    vol = vol or vol_col(df)
+
+    def _one(g):
+        if len(g) <= 5:
+            return np.nan
+        s, v = g[score].rank().to_numpy(), g[vol].rank().to_numpy()
+        X = np.column_stack([np.ones_like(v), v])
+        resid = s - X @ np.linalg.lstsq(X, s, rcond=None)[0]
+        if resid.std() < 1e-9 * s.std():
+            return 0.0
+        return stats.spearmanr(resid, g["fwd_ret"]).statistic
+
+    return df.groupby(level="date").apply(_one).dropna()
+
+
 # ----------------------------------------------------------------------------
 # Time-series statistics
 # ----------------------------------------------------------------------------
@@ -90,9 +117,35 @@ def evaluate(df: pd.DataFrame, score: str = "score", with_portfolio: bool = True
     ic_mean, _, ic_t = newey_west_t(ic)
     res = {"pr_auc": pr_auc(df, score), "p_at_20": precision_at_q(df, score),
            "ic_mean": ic_mean, "ic_nw_t": ic_t, "ic_ir": ic.mean() / ic.std() * np.sqrt(12)}
+    if vol_col(df) is not None:          # needs vol_60d in the frame (fit_predict keeps raw_*)
+        vn_mean, _, vn_t = newey_west_t(vol_neutral_ic(df, score))
+        res.update({"vol_neutral_ic": vn_mean, "vol_neutral_ic_nw_t": vn_t})
     if with_portfolio:
         res.update(perf_stats(portfolio_returns(df, score)))
     return res
+
+
+def cv_paired_tests(folds: dict[str, pd.DataFrame], ours: str,
+                    metrics=("pr_auc", "p_at_20", "ic_mean")) -> pd.DataFrame:
+    """Paired t-test over CV folds: Ours vs each method, one row per (method, metric).
+
+    folds[name] holds one row per fold (same fold indices for every method).
+    Folds share training data (expanding window), so they are not independent and
+    with 5 folds the test has little power - read it next to the monthly tests.
+    """
+    rows = []
+    for name, f in folds.items():
+        if name == ours:
+            continue
+        for m in metrics:
+            a, b = folds[ours][m].to_numpy(), f[m].to_numpy()
+            d = a - b
+            t, p = stats.ttest_rel(a, b) if np.ptp(d) > 0 else (np.nan, np.nan)
+            rows.append({"comparison": f"{ours} - {name}", "metric": m,
+                         "mean_ours": a.mean(), "mean_other": b.mean(), "mean_diff": d.mean(),
+                         "sd_diff": d.std(ddof=1), "t": t, "p_value": p,
+                         "folds_ours_better": f"{int((d > 0).sum())}/{len(d)}"})
+    return pd.DataFrame(rows)
 
 
 def decision_rule(res: dict) -> bool:

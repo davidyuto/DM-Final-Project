@@ -126,7 +126,7 @@ def cv_predict(model, df, splitter=None):
     for k, (tr, va) in enumerate(splitter.split(df)):
         d_tr, d_va = df.iloc[tr], df.iloc[va]
         model.fit(d_tr)
-        p = d_va[["label", "fwd_ret"]].assign(score=model.score(d_va), fold=k)
+        p = d_va[["label", "fwd_ret", "vol_60d"]].assign(score=model.score(d_va), fold=k)
         preds.append(p)
         fold_res.append(M.evaluate(p, with_portfolio=False))
     return pd.concat(preds), fold_res
@@ -134,7 +134,7 @@ def cv_predict(model, df, splitter=None):
 
 def fit_predict(model, d_train, d_eval):
     model.fit(d_train)
-    keep = [c for c in d_eval.columns if c in ("label", "fwd_ret", "fwd_rank", "dollar_vol_raw")
+    keep = [c for c in d_eval.columns if c in ("label", "fwd_ret", "fwd_rank", "dollar_vol_raw", "vol_60d")
             or c.startswith("raw_")]
     return d_eval[keep].assign(score=model.score(d_eval))
 
