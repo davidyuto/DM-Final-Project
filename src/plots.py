@@ -110,3 +110,45 @@ def monthly_ic_bar(ic: pd.Series, name="test_monthly_ic"):
     ax.set_xlabel("Month")
     ax.legend(fontsize=7, frameon=False)
     _save(fig, name)
+
+
+def residual_by_feature(tab: pd.DataFrame, name="residual_by_feature"):
+    """B2: mean residual (label - predicted prob) by monthly decile of each feature."""
+    feats = list(dict.fromkeys(tab["feature"]))
+    cols = 3
+    rows = int(np.ceil(len(feats) / cols))
+    fig, axes = plt.subplots(rows, cols, figsize=(2.3 * cols, 2.0 * rows), sharey=True, squeeze=False,
+                             layout="constrained")
+    for ax, f in zip(axes.ravel(), feats):
+        d = tab[tab["feature"] == f]
+        ax.bar(d["decile"], d["mean_resid"] * 100,
+               color=np.where(d["mean_resid"] >= 0, C.PALETTE[0], C.PALETTE[1]), width=0.7)
+        ax.axhline(0, color=C.INK_2, lw=0.6)
+        title = f + (" (realised, t+2..t+22)" if f == "fwd_vol" else "")
+        ax.set_title(title, fontsize=8, color=C.INK)
+        ax.set_xticks([1, 5, 10])
+    for ax in axes.ravel()[len(feats):]:
+        ax.set_visible(False)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("Mean residual (pp)")
+    for ax in axes[-1, :]:
+        ax.set_xlabel("Feature decile (1=low)")
+    _save(fig, name)
+
+
+def residual_over_time(ctx: pd.DataFrame, name="residual_over_time"):
+    """B2: monthly IC against the market state (EW market return, return dispersion)."""
+    panels = [("mkt_ret", "EW market return in holding month (%)"),
+              ("dispersion", "Cross-sectional std of fwd returns (%)")]
+    fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.7), sharey=True, layout="constrained")
+    for ax, (x, lab) in zip(axes, panels):
+        d = ctx[[x, "ic"]].dropna()
+        ax.scatter(d[x] * 100, d["ic"], s=10, color=C.PALETTE[0], alpha=0.8)
+        if len(d) > 2:
+            b = np.polyfit(d[x] * 100, d["ic"], 1)
+            xs = np.linspace(d[x].min() * 100, d[x].max() * 100, 20)
+            ax.plot(xs, np.polyval(b, xs), color=C.PALETTE[1], lw=1.2)
+        ax.axhline(0, color=C.INK_2, lw=0.6)
+        ax.set_xlabel(lab)
+    axes[0].set_ylabel("Monthly Spearman IC")
+    _save(fig, name)

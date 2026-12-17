@@ -15,6 +15,9 @@ from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassif
 from sklearn.feature_selection import mutual_info_classif
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score
+from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 import config as C
 from src import metrics as M
@@ -80,6 +83,26 @@ def make_hgb(max_depth=3, learning_rate=0.05, min_samples_leaf=500, max_iter=200
         max_iter=max_iter, l2_regularization=1.0, early_stopping=False, random_state=C.SEED)
 
 
+class SeedEnsemble:
+    """Average predict_proba over copies of an estimator fitted with different seeds."""
+
+    def __init__(self, make, seeds):
+        self.make, self.seeds = make, list(seeds)
+
+    def fit(self, X, y):
+        self.members_ = [self.make(s).fit(X, y) for s in self.seeds]
+        return self
+
+    def predict_proba(self, X):
+        return np.mean([m.predict_proba(X) for m in self.members_], axis=0)
+
+
+def make_mlp(params=C.MLP_PARAMS, n_seeds=C.MLP_SEEDS):
+    """B4: inputs are monthly ranks in (0,1]; standardise them, then a 2-layer MLP."""
+    return SeedEnsemble(lambda s: make_pipeline(StandardScaler(), MLPClassifier(random_state=s, **params)),
+                        seeds=range(C.SEED, C.SEED + n_seeds))
+
+
 def build_models(ours_params: dict | None = None) -> dict:
     """Main comparison table (§7.1). `ours_params` comes from `tune_hgb`."""
     ours_params = ours_params or C.HGB_DEFAULT
@@ -93,6 +116,7 @@ def build_models(ours_params: dict | None = None) -> dict:
         "Random forest (raw)": SklearnScorer(RandomForestClassifier(random_state=C.SEED, **C.RF_PARAMS),
                                              SET_A, "RF raw"),
         "GBM (raw)": SklearnScorer(make_hgb(**ours_params), SET_A, "GBM raw"),
+        "MLP (features)": SklearnScorer(make_mlp(), SET_C, "MLP"),
         "Ours (GBM + features)": SklearnScorer(make_hgb(**ours_params), SET_C, "Ours"),
     }
 
@@ -126,16 +150,20 @@ def cv_predict(model, df, splitter=None):
     for k, (tr, va) in enumerate(splitter.split(df)):
         d_tr, d_va = df.iloc[tr], df.iloc[va]
         model.fit(d_tr)
-        p = d_va[["label", "fwd_ret", "vol_60d"]].assign(score=model.score(d_va), fold=k)
+        keep = [c for c in ("label", "label_raw", "fwd_ret", "vol_60d") if c in d_va.columns]
+        p = d_va[keep].assign(score=model.score(d_va), fold=k)
         preds.append(p)
         fold_res.append(M.evaluate(p, with_portfolio=False))
     return pd.concat(preds), fold_res
 
 
+# columns carried from the panel into every prediction frame (never used as features)
+PRED_COLS = ("label", "label_raw", "fwd_ret", "fwd_rank", "fwd_vol", "dollar_vol_raw", "vol_60d", "sector")
+
+
 def fit_predict(model, d_train, d_eval):
     model.fit(d_train)
-    keep = [c for c in d_eval.columns if c in ("label", "fwd_ret", "fwd_rank", "dollar_vol_raw", "vol_60d")
-            or c.startswith("raw_")]
+    keep = [c for c in d_eval.columns if c in PRED_COLS or c.startswith("raw_")]
     return d_eval[keep].assign(score=model.score(d_eval))
 
 

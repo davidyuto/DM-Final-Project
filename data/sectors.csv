@@ -1,0 +1,473 @@
+ticker,sector,source
+A,Health Care,constituents
+AAL,Industrials,manual
+AAPL,Information Technology,constituents
+ABBV,Health Care,constituents
+ABNB,Consumer Discretionary,constituents
+ABT,Health Care,constituents
+ACGL,Financials,constituents
+ACN,Information Technology,constituents
+ADBE,Information Technology,constituents
+ADI,Information Technology,constituents
+ADP,Industrials,constituents
+AEE,Utilities,constituents
+AEP,Utilities,constituents
+AES,Utilities,manual
+AFL,Financials,constituents
+AIG,Financials,constituents
+AIZ,Financials,constituents
+AJG,Financials,constituents
+AKAM,Information Technology,constituents
+ALB,Materials,constituents
+ALGN,Health Care,constituents
+ALL,Financials,constituents
+ALLE,Industrials,constituents
+AMAT,Information Technology,constituents
+AMCR,Materials,constituents
+AMD,Information Technology,constituents
+AME,Industrials,constituents
+AMGN,Health Care,constituents
+AMP,Financials,constituents
+AMT,Real Estate,constituents
+AMZN,Consumer Discretionary,constituents
+ANET,Information Technology,constituents
+APA,Energy,constituents
+APD,Materials,constituents
+APH,Information Technology,constituents
+APP,Communication Services,constituents
+APTV,Consumer Discretionary,constituents
+ARE,Real Estate,constituents
+ARES,Financials,constituents
+ARM,Information Technology,manual
+ATO,Utilities,constituents
+AVB,Real Estate,manual
+AVGO,Information Technology,constituents
+AVY,Materials,constituents
+AWK,Utilities,constituents
+AXON,Industrials,constituents
+AXP,Financials,constituents
+AZO,Consumer Discretionary,constituents
+BA,Industrials,constituents
+BAC,Financials,constituents
+BALL,Materials,constituents
+BAX,Health Care,constituents
+BBWI,Consumer Discretionary,manual
+BBY,Consumer Discretionary,constituents
+BEN,Financials,constituents
+BG,Consumer Staples,constituents
+BIIB,Health Care,constituents
+BIO,Health Care,manual
+BK,Financials,manual
+BKNG,Consumer Discretionary,constituents
+BKR,Energy,constituents
+BLDR,Industrials,manual
+BLK,Financials,constituents
+BMY,Health Care,constituents
+BR,Industrials,constituents
+BRK.B,Financials,constituents
+BRO,Financials,constituents
+BSX,Health Care,constituents
+BWA,Consumer Discretionary,manual
+BX,Financials,constituents
+C,Financials,constituents
+CAG,Consumer Staples,manual
+CAH,Health Care,constituents
+CARR,Industrials,constituents
+CAT,Industrials,constituents
+CB,Financials,constituents
+CBOE,Financials,constituents
+CBRE,Real Estate,constituents
+CCI,Real Estate,constituents
+CCL,Consumer Discretionary,constituents
+CDNS,Information Technology,constituents
+CDW,Information Technology,constituents
+CE,Materials,manual
+CEG,Utilities,constituents
+CF,Materials,constituents
+CHRW,Industrials,constituents
+CHTR,Communication Services,constituents
+CI,Health Care,constituents
+CINF,Financials,constituents
+CL,Consumer Staples,constituents
+CLX,Consumer Staples,constituents
+CMCSA,Communication Services,constituents
+CME,Financials,constituents
+CMG,Consumer Discretionary,constituents
+CMI,Industrials,constituents
+CNC,Health Care,constituents
+CNP,Utilities,constituents
+COF,Financials,constituents
+COIN,Financials,constituents
+COO,Health Care,constituents
+COP,Energy,constituents
+COST,Consumer Staples,constituents
+CPAY,Financials,constituents
+CPB,Consumer Staples,manual
+CPRT,Industrials,constituents
+CPT,Real Estate,constituents
+CRH,Materials,constituents
+CRL,Health Care,constituents
+CRM,Information Technology,constituents
+CRWD,Information Technology,constituents
+CSCO,Information Technology,constituents
+CSGP,Real Estate,constituents
+CTAS,Industrials,constituents
+CTRA,Energy,manual
+CTSH,Information Technology,constituents
+CTVA,Materials,manual
+CVS,Health Care,constituents
+CVX,Energy,constituents
+CZR,Consumer Discretionary,manual
+D,Utilities,constituents
+DAL,Industrials,constituents
+DASH,Consumer Discretionary,constituents
+DAY,Industrials,manual
+DD,Industrials,constituents
+DDOG,Information Technology,constituents
+DE,Industrials,constituents
+DECK,Consumer Discretionary,constituents
+DELL,Information Technology,constituents
+DG,Consumer Staples,constituents
+DHI,Consumer Discretionary,constituents
+DHR,Health Care,constituents
+DIS,Communication Services,constituents
+DLR,Real Estate,constituents
+DLTR,Consumer Staples,constituents
+DOC,Real Estate,constituents
+DOV,Industrials,constituents
+DOW,Materials,constituents
+DPZ,Consumer Discretionary,constituents
+DRI,Consumer Discretionary,constituents
+DTE,Utilities,constituents
+DUK,Utilities,constituents
+DVA,Health Care,constituents
+DVN,Energy,constituents
+DXCM,Health Care,constituents
+EBAY,Consumer Discretionary,constituents
+ECL,Materials,constituents
+ED,Utilities,constituents
+EFX,Industrials,constituents
+EIX,Utilities,constituents
+EL,Consumer Staples,constituents
+EME,Industrials,constituents
+EMN,Materials,manual
+EMR,Industrials,constituents
+ENPH,Information Technology,manual
+EOG,Energy,constituents
+EPAM,Information Technology,manual
+EQIX,Real Estate,constituents
+EQR,Real Estate,manual
+EQT,Energy,constituents
+ERIE,Financials,constituents
+ES,Utilities,constituents
+ESS,Real Estate,constituents
+ETN,Industrials,constituents
+ETSY,Consumer Discretionary,manual
+EVRG,Utilities,constituents
+EW,Health Care,constituents
+EXC,Utilities,constituents
+EXPD,Industrials,constituents
+EXPE,Consumer Discretionary,constituents
+EXR,Real Estate,constituents
+F,Consumer Discretionary,constituents
+FANG,Energy,constituents
+FAST,Industrials,constituents
+FCX,Materials,constituents
+FDS,Financials,constituents
+FDX,Industrials,constituents
+FE,Utilities,constituents
+FFIV,Information Technology,constituents
+FICO,Information Technology,constituents
+FIS,Financials,constituents
+FITB,Financials,constituents
+FMC,Materials,manual
+FOX,Communication Services,constituents
+FOXA,Communication Services,constituents
+FRT,Real Estate,constituents
+FSLR,Information Technology,constituents
+FTNT,Information Technology,constituents
+FTV,Industrials,constituents
+GD,Industrials,constituents
+GDDY,Information Technology,constituents
+GE,Industrials,constituents
+GEHC,Health Care,constituents
+GEN,Information Technology,constituents
+GEV,Industrials,constituents
+GILD,Health Care,constituents
+GIS,Consumer Staples,constituents
+GL,Financials,constituents
+GLW,Information Technology,constituents
+GM,Consumer Discretionary,constituents
+GNRC,Industrials,constituents
+GOOG,Communication Services,constituents
+GOOGL,Communication Services,constituents
+GPC,Consumer Discretionary,constituents
+GPN,Financials,constituents
+GRMN,Consumer Discretionary,constituents
+GS,Financials,constituents
+GWW,Industrials,constituents
+HAL,Energy,constituents
+HAS,Consumer Discretionary,constituents
+HBAN,Financials,constituents
+HCA,Health Care,constituents
+HD,Consumer Discretionary,constituents
+HIG,Financials,constituents
+HII,Industrials,constituents
+HLT,Consumer Discretionary,constituents
+HOLX,Health Care,manual
+HON,Industrials,constituents
+HOOD,Financials,constituents
+HPE,Information Technology,constituents
+HPQ,Information Technology,constituents
+HRL,Consumer Staples,constituents
+HSIC,Health Care,constituents
+HST,Real Estate,constituents
+HSY,Consumer Staples,constituents
+HUBB,Industrials,constituents
+HUM,Health Care,constituents
+HWM,Industrials,constituents
+IBM,Information Technology,constituents
+ICE,Financials,constituents
+IDXX,Health Care,constituents
+IFF,Materials,constituents
+ILMN,Health Care,constituents
+INCY,Health Care,constituents
+INTC,Information Technology,constituents
+INTU,Information Technology,constituents
+INVH,Real Estate,constituents
+IP,Materials,constituents
+IQV,Health Care,constituents
+IR,Industrials,constituents
+IRM,Real Estate,constituents
+ISRG,Health Care,constituents
+IT,Information Technology,constituents
+ITW,Industrials,constituents
+IVZ,Financials,constituents
+J,Industrials,constituents
+JBHT,Industrials,constituents
+JCI,Industrials,constituents
+JKHY,Financials,constituents
+JNJ,Health Care,constituents
+JPM,Financials,constituents
+KDP,Consumer Staples,constituents
+KEY,Financials,constituents
+KEYS,Information Technology,constituents
+KHC,Consumer Staples,constituents
+KIM,Real Estate,constituents
+KKR,Financials,constituents
+KLAC,Information Technology,constituents
+KMI,Energy,constituents
+KO,Consumer Staples,constituents
+KR,Consumer Staples,constituents
+KVUE,Consumer Staples,manual
+L,Financials,constituents
+LDOS,Industrials,constituents
+LEN,Consumer Discretionary,constituents
+LHX,Industrials,constituents
+LII,Industrials,constituents
+LIN,Materials,constituents
+LLY,Health Care,constituents
+LMT,Industrials,constituents
+LNT,Utilities,constituents
+LOW,Consumer Discretionary,constituents
+LRCX,Information Technology,constituents
+LULU,Consumer Discretionary,constituents
+LUV,Industrials,constituents
+LYB,Materials,constituents
+LYV,Communication Services,constituents
+MA,Financials,constituents
+MAA,Real Estate,constituents
+MAR,Consumer Discretionary,constituents
+MAS,Industrials,constituents
+MCD,Consumer Discretionary,constituents
+MCHP,Information Technology,constituents
+MCK,Health Care,constituents
+MCO,Financials,constituents
+MDLZ,Consumer Staples,constituents
+MDT,Health Care,constituents
+META,Communication Services,constituents
+MGM,Consumer Discretionary,constituents
+MHK,Consumer Discretionary,manual
+MKC,Consumer Staples,constituents
+MKTX,Financials,manual
+MLM,Materials,constituents
+MMM,Industrials,constituents
+MNST,Consumer Staples,constituents
+MO,Consumer Staples,constituents
+MOH,Health Care,manual
+MPC,Energy,constituents
+MPWR,Information Technology,constituents
+MRK,Health Care,constituents
+MS,Financials,constituents
+MSCI,Financials,constituents
+MSFT,Information Technology,constituents
+MSI,Information Technology,constituents
+MSTR,Information Technology,manual
+MTB,Financials,constituents
+MTCH,Communication Services,manual
+MTD,Health Care,constituents
+MU,Information Technology,constituents
+NCLH,Consumer Discretionary,constituents
+NDAQ,Financials,constituents
+NEE,Utilities,constituents
+NEM,Materials,constituents
+NET,Information Technology,manual
+NFLX,Communication Services,constituents
+NI,Utilities,constituents
+NKE,Consumer Discretionary,constituents
+NOC,Industrials,constituents
+NOW,Information Technology,constituents
+NRG,Utilities,constituents
+NSC,Industrials,constituents
+NTAP,Information Technology,constituents
+NTRS,Financials,constituents
+NUE,Materials,constituents
+NVDA,Information Technology,constituents
+NWS,Communication Services,constituents
+NWSA,Communication Services,constituents
+NXPI,Information Technology,constituents
+O,Real Estate,constituents
+ODFL,Industrials,constituents
+OKE,Energy,constituents
+ON,Information Technology,constituents
+ORCL,Information Technology,constituents
+ORLY,Consumer Discretionary,constituents
+OTIS,Industrials,constituents
+PANW,Information Technology,constituents
+PAYC,Industrials,manual
+PAYX,Industrials,constituents
+PCAR,Industrials,constituents
+PEG,Utilities,constituents
+PEP,Consumer Staples,constituents
+PFE,Health Care,constituents
+PFG,Financials,constituents
+PG,Consumer Staples,constituents
+PGR,Financials,constituents
+PH,Industrials,constituents
+PHM,Consumer Discretionary,constituents
+PKG,Materials,constituents
+PLD,Real Estate,constituents
+PLTR,Information Technology,constituents
+PM,Consumer Staples,constituents
+PNC,Financials,constituents
+PNR,Industrials,constituents
+PODD,Health Care,constituents
+POOL,Consumer Discretionary,manual
+PPG,Materials,constituents
+PPL,Utilities,constituents
+PSA,Real Estate,constituents
+PSX,Energy,constituents
+PWR,Industrials,constituents
+PYPL,Financials,constituents
+QCOM,Information Technology,constituents
+RCL,Consumer Discretionary,constituents
+REG,Real Estate,constituents
+REGN,Health Care,constituents
+RF,Financials,constituents
+RHI,Industrials,manual
+RJF,Financials,constituents
+RKT,Financials,constituents
+RL,Consumer Discretionary,constituents
+RMD,Health Care,constituents
+ROK,Industrials,constituents
+ROL,Industrials,constituents
+ROP,Information Technology,constituents
+ROST,Consumer Discretionary,constituents
+RSG,Industrials,constituents
+RTX,Industrials,constituents
+RVTY,Health Care,constituents
+SBAC,Real Estate,constituents
+SBUX,Consumer Discretionary,constituents
+SCHW,Financials,constituents
+SEE,Materials,manual
+SHW,Materials,constituents
+SJM,Consumer Staples,constituents
+SLB,Energy,constituents
+SMCI,Information Technology,constituents
+SNA,Industrials,constituents
+SNDK,Information Technology,constituents
+SNPS,Information Technology,constituents
+SO,Utilities,constituents
+SOLV,Health Care,constituents
+SPG,Real Estate,constituents
+SPGI,Financials,constituents
+SPOT,Communication Services,manual
+SRE,Utilities,constituents
+STE,Health Care,constituents
+STLD,Materials,constituents
+STT,Financials,constituents
+STX,Information Technology,constituents
+STZ,Consumer Staples,constituents
+SW,Materials,constituents
+SWK,Industrials,constituents
+SWKS,Information Technology,constituents
+SYK,Health Care,constituents
+SYY,Consumer Staples,constituents
+T,Communication Services,constituents
+TAP,Consumer Staples,manual
+TDG,Industrials,constituents
+TDY,Information Technology,constituents
+TECH,Health Care,manual
+TEL,Information Technology,constituents
+TER,Information Technology,constituents
+TFC,Financials,constituents
+TGT,Consumer Staples,constituents
+TJX,Consumer Discretionary,constituents
+TMO,Health Care,constituents
+TMUS,Communication Services,constituents
+TPL,Energy,constituents
+TPR,Consumer Discretionary,constituents
+TRGP,Energy,constituents
+TRMB,Information Technology,constituents
+TROW,Financials,constituents
+TRV,Financials,constituents
+TSCO,Consumer Discretionary,constituents
+TSLA,Consumer Discretionary,constituents
+TT,Industrials,constituents
+TTD,Communication Services,manual
+TTWO,Communication Services,constituents
+TXN,Information Technology,constituents
+TXT,Industrials,constituents
+TYL,Information Technology,constituents
+UAL,Industrials,constituents
+UBER,Industrials,constituents
+UDR,Real Estate,constituents
+ULTA,Consumer Discretionary,constituents
+UNH,Health Care,constituents
+UNP,Industrials,constituents
+UPS,Industrials,constituents
+USB,Financials,constituents
+V,Financials,constituents
+VFC,Consumer Discretionary,manual
+VICI,Real Estate,constituents
+VLO,Energy,constituents
+VLTO,Industrials,constituents
+VMC,Materials,constituents
+VRSK,Industrials,constituents
+VRTX,Health Care,constituents
+VST,Utilities,constituents
+VTRS,Health Care,constituents
+VZ,Communication Services,constituents
+WAB,Industrials,constituents
+WAT,Health Care,constituents
+WDAY,Information Technology,constituents
+WDC,Information Technology,constituents
+WEC,Utilities,constituents
+WELL,Real Estate,constituents
+WFC,Financials,constituents
+WHR,Consumer Discretionary,manual
+WM,Industrials,constituents
+WMB,Energy,constituents
+WMT,Consumer Staples,constituents
+WRB,Financials,constituents
+WSO,Industrials,manual
+WST,Health Care,constituents
+WTW,Financials,constituents
+WY,Real Estate,constituents
+WYNN,Consumer Discretionary,constituents
+XEL,Utilities,constituents
+XOM,Energy,constituents
+YUM,Consumer Discretionary,constituents
+ZBH,Health Care,constituents
+ZBRA,Information Technology,constituents
+ZS,Information Technology,manual

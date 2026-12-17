@@ -6,6 +6,11 @@ decision threshold) lives here, so the report and the code cannot drift apart.
 import os
 from pathlib import Path
 
+# DESIGN FROZEN before the single test-segment run (README §8, B5):
+#   label = raw top-20% of fwd_ret; features = Set C (15); model = HGB with
+#   outputs/best_params.json (tuned on train only); baselines = build_models();
+#   costs 10 bps; decision threshold below. Do not change any of these after the test run.
+
 # ----------------------------------------------------------------------------
 # Paths  (set env var DM_WORKDIR to redirect caches/outputs, e.g. for smoke tests)
 # ----------------------------------------------------------------------------
@@ -18,7 +23,8 @@ TAB_DIR = OUT_DIR / "tables"
 for _d in (DATA_DIR, OUT_DIR, FIG_DIR, TAB_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 
-KAGGLE_DATASET = "jacksaleeby/s-and-p500-historical-data"
+# pinned to version 1 (2000-01-03 -> 2026-02-20) so later dataset updates cannot change results
+KAGGLE_DATASET = "jacksaleeby/s-and-p500-historical-data/versions/1"
 SEED = 42
 
 # ----------------------------------------------------------------------------
@@ -30,6 +36,14 @@ SEED = 42
 SKIP_DAYS = 1
 HORIZON_DAYS = 21
 TOP_Q = 0.20                      # positive class = top 20% of the cross-section
+# Which forward return is ranked to define the positive class (B1):
+#   "raw"     -> fwd_ret                       (the frozen main design)
+#   "vol_adj" -> fwd_ret / vol_60d at t        (risk-adjusted; vol_60d is known at t)
+# Portfolio returns, IC and excess returns always use the raw fwd_ret.
+# FROZEN (B5): "raw". On validation, vol_adj removed the PR-AUC inflation but cut the
+# raw IC from 0.047 to 0.001 and the net excess return from +13.9% to -0.4%/yr, so it
+# fails the decision threshold; it is reported as a supplementary variant only.
+LABEL_MODE = "raw"
 
 # ----------------------------------------------------------------------------
 # §3.2 Preprocessing
@@ -78,6 +92,13 @@ HGB_DEFAULT = dict(max_depth=3, learning_rate=0.05, min_samples_leaf=500, max_it
 RF_PARAMS = dict(n_estimators=300, max_depth=8, min_samples_leaf=500,
                  max_features="sqrt", n_jobs=-1)
 
+# B4: small MLP (Gu et al. 2020 NN2-style), averaged over seeds like their ensembles.
+# Not tuned: fixed, conventional settings, so it is a fair "off-the-shelf" comparison.
+MLP_PARAMS = dict(hidden_layer_sizes=(32, 16), alpha=1e-3, learning_rate_init=1e-3,
+                  batch_size=512, max_iter=200, early_stopping=True,
+                  validation_fraction=0.1, n_iter_no_change=10)
+MLP_SEEDS = 5
+
 SET_B_K = 8                       # top-k by mutual information (justify in §4)
 
 # ----------------------------------------------------------------------------
@@ -89,7 +110,7 @@ REGIMES = {
     "Rate hikes 2022": ("2022-03", "2022-12"),
 }
 WALK_FORWARD_MIN_YEARS = 7        # first training window 2001-2007 -> first test year 2008 (GFC)
-N_ERROR_CASES = 5
+N_ERROR_CASES = 10
 
 # Figure style (validated default categorical palette, fixed order)
 PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600",

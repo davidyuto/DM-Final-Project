@@ -120,6 +120,8 @@ def evaluate(df: pd.DataFrame, score: str = "score", with_portfolio: bool = True
     if vol_col(df) is not None:          # needs vol_60d in the frame (fit_predict keeps raw_*)
         vn_mean, _, vn_t = newey_west_t(vol_neutral_ic(df, score))
         res.update({"vol_neutral_ic": vn_mean, "vol_neutral_ic_nw_t": vn_t})
+    if "label_raw" in df.columns:        # B1: model trained on vol_adj label, scored on the raw one too
+        res["pr_auc_raw_label"] = pr_auc(df.assign(label=df["label_raw"]), score)
     if with_portfolio:
         res.update(perf_stats(portfolio_returns(df, score)))
     return res

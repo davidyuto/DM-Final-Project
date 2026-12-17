@@ -23,3 +23,7 @@ Ours (GBM + features) - GBM (raw),pr_auc,0.2894,0.2849,0.0044,0.0027,3.6692,0.02
 Ours (GBM + features) - GBM (raw),p_at_20,0.3142,0.3089,0.0053,0.0034,3.4717,0.0255,5/5
 Ours (GBM + features) - GBM (raw),ic_mean,0.0372,0.0386,-0.0014,0.0040,-0.7899,0.4738,2/5
 Ours (GBM + features) - GBM (raw),vol_neutral_ic,0.0375,0.0375,0.0000,0.0092,0.0112,0.9916,3/5
+Ours (GBM + features) - MLP (features),pr_auc,0.2894,0.2720,0.0173,0.0037,10.5364,0.0005,5/5
+Ours (GBM + features) - MLP (features),p_at_20,0.3142,0.2947,0.0195,0.0071,6.1073,0.0036,5/5
+Ours (GBM + features) - MLP (features),ic_mean,0.0372,0.0346,0.0026,0.0026,2.2879,0.0841,4/5
+Ours (GBM + features) - MLP (features),vol_neutral_ic,0.0375,0.0303,0.0073,0.0082,1.9737,0.1197,4/5

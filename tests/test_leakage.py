@@ -202,3 +202,59 @@ def test_exclude_covers_contaminated_rows(base):
     assert (diff.max(axis=1) > 1e-9).sum() >= len(dropped) - 1
     # other tickers are untouched
     assert len(cleaned) == len(panel2) - (len(a) - len(b))
+
+
+# ----------------------------------------------------------------------------
+# 6. B1 risk-adjusted label and B2 realised holding-period volatility
+# ----------------------------------------------------------------------------
+def test_vol_adj_label(base):
+    _, _, panel = base
+    for _, g in panel.groupby(level="date"):
+        x = g["fwd_ret"] / g["vol_60d"].fillna(g["vol_60d"].median())
+        pos, neg = x[g["label_vol_adj"] == 1], x[g["label_vol_adj"] == 0]
+        assert pos.min() >= neg.max()
+        assert abs(len(pos) - C.TOP_Q * len(g)) <= 1
+    swapped = F.set_label_mode(panel, "vol_adj")
+    assert (swapped["label"] == panel["label_vol_adj"]).all()
+    assert (swapped["label_raw"] == panel["label"]).all()
+    assert F.set_label_mode(panel, "raw") is panel
+
+
+def test_fwd_vol_window(base):
+    _, w, panel = base
+    px = w["px"]
+    pos = pd.Series(np.arange(len(px)), index=px.index)
+    r = F.daily_returns(px)
+    checked = 0
+    for (date, ticker), v in panel["fwd_vol"].dropna().sample(200, random_state=0).items():
+        p = pos[date]
+        window = r[ticker].iloc[p + 2:p + 23]                  # trading days t+2 .. t+22
+        if window.isna().any():
+            continue
+        assert v == pytest.approx(window.std(), rel=1e-9)
+        checked += 1
+    assert checked > 100
+
+
+def test_latex_bold_best():
+    from src.report import to_latex
+    df = pd.DataFrame({"method": ["a", "b", "EW market"], "ic_mean": [0.01, 0.03, 0.5],
+                       "turnover": [0.2, 0.4, 0.0], "cv": ["0.289 ± 0.015", "0.301 ± 0.010", None]})
+    tex = to_latex(df, bold=True)
+    assert r"\textbf{0.030}" in tex and r"\textbf{0.500}" not in tex     # market row skipped
+    assert r"\textbf{0.200}" in tex                                        # lower turnover is better
+    assert r"\textbf{0.301 $\pm$ 0.010}" in tex
+
+
+def test_error_analysis_tables(base):
+    from src import analysis as A
+    _, _, panel = base
+    p = F.cs_normalize(panel, F.SET_C)
+    pred = p.assign(score=np.random.default_rng(0).random(len(p)))
+    ec = A.error_cases(pred, k=3)
+    assert list(ec["kind"]) == ["over-estimated"] * 3 + ["under-estimated"] * 3
+    assert {"fwd_vol", "prev_ret_1m", "month_ic", "month_mkt_ret"} <= set(ec.columns)
+    prof = A.error_profile(pred)
+    assert prof.loc[0, "group"] == "all stocks" and prof.loc[0, "n"] == len(pred)
+    res = A.residual_by_feature(pred)
+    assert set(res["decile"]) == set(range(1, 11))

@@ -1,0 +1,9 @@
+target,driver,spearman_rho,p_value,n_months
+ic,mkt_ret,-0.3634,0.0043,60
+ic,mkt_prev_1m,-0.1821,0.1639,60
+ic,dispersion,-0.0429,0.7448,60
+ic,mean_fwd_vol,0.1246,0.3427,60
+vol_neutral_ic,mkt_ret,0.0187,0.8871,60
+vol_neutral_ic,mkt_prev_1m,-0.1248,0.3420,60
+vol_neutral_ic,dispersion,0.0265,0.8407,60
+vol_neutral_ic,mean_fwd_vol,0.1101,0.4024,60

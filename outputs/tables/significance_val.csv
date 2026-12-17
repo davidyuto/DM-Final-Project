@@ -17,3 +17,6 @@ net,Ours (GBM + features) - Random forest (raw),0.0013,2.3596,0.0183,0.0002,0.00
 ic,Ours (GBM + features) - GBM (raw),0.0026,0.7444,0.4566,-0.0031,0.0104,60
 ic_vol_neutral,Ours (GBM + features) - GBM (raw),0.0002,0.0273,0.9782,-0.0085,0.0135,60
 net,Ours (GBM + features) - GBM (raw),0.0006,1.0453,0.2959,-0.0007,0.0013,60
+ic,Ours (GBM + features) - MLP (features),0.0083,1.4863,0.1372,0.0001,0.0213,60
+ic_vol_neutral,Ours (GBM + features) - MLP (features),0.0116,1.1660,0.2436,-0.0029,0.0355,60
+net,Ours (GBM + features) - MLP (features),0.0055,3.4536,0.0006,0.0022,0.0083,60

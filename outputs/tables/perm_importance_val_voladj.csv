@@ -1,0 +1,16 @@
+feature,group,ic_drop,ci_lo,ci_hi,significant,expected_sign,ic_mean,sign_ok
+hl_range_1m,raw,0.0088,0.0016,0.0117,True,0,0.0270,
+log_price,raw,0.0078,-0.0050,0.0142,False,0,-0.0573,
+high52_ratio,pattern,0.0072,-0.0031,0.0115,False,1,-0.0283,False
+log_dollar_vol,volume,0.0063,0.0000,0.0114,True,-1,-0.0459,True
+r_1m,reversal,0.0060,-0.0029,0.0157,False,-1,-0.0214,True
+mom_6_1,momentum,0.0042,0.0010,0.0069,True,1,-0.0139,False
+mom_12_1,momentum,0.0020,-0.0040,0.0101,False,1,0.0051,True
+r_1w,reversal,0.0015,-0.0016,0.0036,False,-1,-0.0143,True
+vol_ratio_1_12,volume,0.0013,-0.0014,0.0047,False,1,-0.0009,False
+log_volume_1m,raw,0.0007,0.0002,0.0012,True,0,-0.0126,
+max_ret_1m,pattern,-0.0007,-0.0013,0.0003,False,-1,0.0115,False
+skew_60d,pattern,-0.0007,-0.0033,0.0023,False,-1,-0.0014,True
+dvol_60d,risk,-0.0037,-0.0057,0.0003,False,-1,0.0273,False
+beta_252d,risk,-0.0055,-0.0086,-0.0015,False,-1,0.0086,False
+vol_60d,risk,-0.0246,-0.0507,0.0203,False,-1,0.0241,False

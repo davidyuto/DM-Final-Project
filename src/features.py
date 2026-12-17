@@ -115,6 +115,10 @@ def build_panel(w: dict[str, pd.DataFrame]) -> pd.DataFrame:
     entry = px.shift(-C.SKIP_DAYS)
     exit_ = px.shift(-(C.SKIP_DAYS + C.HORIZON_DAYS))
     fwd = exit_ / entry - 1
+    # Realised volatility over the same window (error analysis only, never a feature)
+    r = daily_returns(px)
+    fwd_vol = r.rolling(C.HORIZON_DAYS, min_periods=C.HORIZON_DAYS // 2).std() \
+               .shift(-(C.SKIP_DAYS + C.HORIZON_DAYS))
 
     # Universe filters at t
     first_pos = px.notna().values.argmax(axis=0)                       # first valid day
@@ -129,6 +133,7 @@ def build_panel(w: dict[str, pd.DataFrame]) -> pd.DataFrame:
 
     panel = pd.DataFrame({k: at_me(v) for k, v in feats.items()})
     panel["fwd_ret"] = at_me(fwd)
+    panel["fwd_vol"] = at_me(fwd_vol)
     panel["dollar_vol_raw"] = at_me(_roll(w["dollar_vol"], 21).mean())  # for size slices
     panel["eligible"] = at_me(eligible)
     panel.index.names = ["date", "ticker"]
@@ -172,11 +177,32 @@ def drop_excluded(panel: pd.DataFrame, cal: pd.DatetimeIndex, me: np.ndarray,
 
 
 def add_label(panel: pd.DataFrame, q: float = C.TOP_Q) -> pd.DataFrame:
-    pct = panel.groupby(level="date")["fwd_ret"].rank(pct=True, method="first")
+    """`label` (raw fwd_ret, top q) and `label_vol_adj` (fwd_ret / vol_60d, top q).
+
+    vol_60d is the trailing 60-day volatility at t (raw, before normalisation), so the
+    risk-adjusted target uses no information beyond t other than fwd_ret itself.
+    """
     panel = panel.copy()
+    pct = panel.groupby(level="date")["fwd_ret"].rank(pct=True, method="first")
     panel["fwd_rank"] = pct
     panel["label"] = (pct > 1 - q).astype(int)
+
+    vol = panel["vol_60d"].fillna(panel.groupby(level="date")["vol_60d"].transform("median"))
+    panel["fwd_ret_vol_adj"] = panel["fwd_ret"] / vol
+    pct_va = panel.groupby(level="date")["fwd_ret_vol_adj"].rank(pct=True, method="first")
+    panel["label_vol_adj"] = (pct_va > 1 - q).astype(int)
     return panel
+
+
+def set_label_mode(panel: pd.DataFrame, mode: str = C.LABEL_MODE) -> pd.DataFrame:
+    """Point `label` at the requested target. Every model and metric reads `label`."""
+    if mode == "raw":
+        return panel
+    if mode == "vol_adj":
+        if "label_raw" in panel.columns:
+            return panel
+        return panel.assign(label_raw=panel["label"], label=panel["label_vol_adj"])
+    raise ValueError(f"unknown LABEL_MODE {mode!r}")
 
 
 # ----------------------------------------------------------------------------
