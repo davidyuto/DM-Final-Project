@@ -1,0 +1,25 @@
+{
+  "runs": [
+    {
+      "time": "2026-12-17T16:24:47",
+      "git_commit": "930c50a",
+      "steps": [
+        "main",
+        "ablation",
+        "analysis",
+        "walkforward"
+      ],
+      "label_mode": "raw",
+      "rerun": false
+    },
+    {
+      "time": "2026-12-17T16:25:26",
+      "git_commit": "930c50a",
+      "steps": [
+        "main"
+      ],
+      "label_mode": "vol_adj",
+      "rerun": false
+    }
+  ]
+}
