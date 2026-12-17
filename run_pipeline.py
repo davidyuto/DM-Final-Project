@@ -136,10 +136,17 @@ def step_tune(args):
     panel = load_panel("raw")         # params are tuned once, on the main (raw) label
     seg = outer_split(panel)
     tr = select(panel, seg["train"])
+    # After the design freeze (B5) best_params.json is part of the frozen design: a re-run
+    # writes *_retune files instead. The grid is very flat (30 configs within 0.003 PR-AUC),
+    # so another machine / library version can pick e.g. 760 instead of 780 trees.
+    frozen = FINAL_F.exists()
+    sfx = "_retune" if frozen else ""
+    if frozen:
+        print("[tune] design is frozen - writing best_params_retune.json, frozen params untouched")
     best, res, curves = MD.tune_hgb(tr, F.SET_C, fast=args.fast)
-    save_table(res, "tuning_results")
-    P.tuning_curves(curves, C.TUNE_METRIC)
-    PARAMS_F.write_text(json.dumps(best, indent=2))
+    save_table(res, f"tuning_results{sfx}")
+    P.tuning_curves(curves, C.TUNE_METRIC, name=f"tuning_curves{sfx}")
+    (C.OUT_DIR / f"best_params{sfx}.json").write_text(json.dumps(best, indent=2))
     print(f"[tune] best params: {best}")
 
 

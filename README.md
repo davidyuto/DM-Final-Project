@@ -6,29 +6,37 @@
 
 **資料：** Kaggle [`jacksaleeby/s-and-p500-historical-data`](https://www.kaggle.com/datasets/jacksaleeby/s-and-p500-historical-data)，用 `kagglehub` 自動下載。
 
-> **測試段（2021–2025）還沒用過。** 下面所有結果都來自訓練段 CV 或驗證段。
+> **測試段（2021–2025）已在設計凍結後跑過一次**（2026-12-17，commit `930c50a`，紀錄在 `outputs/final_test_run.json`）。第 6 節是驗證段（2016–2020），第 7 節是測試段。
 
 ---
 
 ## 1. 環境與執行
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt              # 版本已鎖定（Python 3.10）
+bash run_all.sh                              # 從頭重現全部結果（Windows：.\run_all.ps1），約 5 分鐘
+```
+
+逐步執行：
+
+```bash
 python -m pytest                             # 防洩漏測試（合成資料，約 10 秒）
 python run_pipeline.py --steps data          # §3 清理資料、建立月度 panel、統計表
 python run_pipeline.py --steps eda           # §4 只用訓練段：IC / MI / 五分位 / VIF
-python run_pipeline.py --steps tune          # §5.2 HGB 網格搜尋（purged TimeSeriesSplit）
+python run_pipeline.py --steps tune          # §5.2 HGB 網格搜尋（設計凍結後改寫到 best_params_retune.json）
 python run_pipeline.py --steps main          # §7.1 baseline vs Ours（CV + 驗證段）
 python run_pipeline.py --steps ablation      # §7.2 Set A / B / C、逐群移除、C - size/price
 python run_pipeline.py --steps analysis      # §8 permutation importance、分段表現、誤差案例
 python run_pipeline.py --steps walkforward   # 穩健性：每年重訓，2008–2020（不碰測試段）
+python run_pipeline.py --steps main ablation analysis --label-mode vol_adj   # B1 風險調整 label（輸出加 _voladj）
 
-# 所有設計定案後，只跑一次（walkforward 加 --final-test 才會延伸到 2021–2025，含 2022）：
+# 設計凍結後只跑一次（已跑過；再跑會被擋下，重現時要加 --allow-rerun）：
 python run_pipeline.py --steps main ablation analysis walkforward --final-test
+python run_pipeline.py --steps main --label-mode vol_adj --final-test
 ```
-`tune` 加 `--fast` 可以用小網格快速試跑。`--data-path <folder>` 可以讀本地的資料。
+`tune` 加 `--fast` 可以用小網格快速試跑。`--data-path <folder>` 可以讀本地的資料。Kaggle 資料固定在 version 1（`config.KAGGLE_DATASET`），資料集日後更新也不會改變結果。
 
-輸出位置：`outputs/tables/*.csv`、`outputs/figures/*.png`。tune 選定的參數在 `outputs/best_params.json`。
+輸出位置：`outputs/tables/*.csv`（每張表同時有 `*.tex`，booktabs 格式，主表 / 消融 / walk-forward 的最佳值是粗體）、`outputs/figures/*.png`。tune 選定的參數在 `outputs/best_params.json`。
 
 | 檔案 | 論文章節 | 內容 |
 |---|---|---|
@@ -40,8 +48,12 @@ python run_pipeline.py --steps main ablation analysis walkforward --final-test
 | `src/metrics.py` | §6.2、§7 | PR-AUC、Precision@20%、月度 IC、Newey-West t、block bootstrap |
 | `src/backtest.py` | §6.2 | 前 20% 組合、換手率、成本、Sharpe、MDD |
 | `src/analysis.py` | §4、§8 | 單變量 IC/MI、VIF、permutation importance、分段、誤差、walk-forward |
-| `src/plots.py` | 圖 | 五分位長條、相關矩陣、調參曲線、forest plot、累積報酬 |
-| `tests/test_leakage.py` | §3、§6.1 | 防洩漏測試：特徵不看未來、label 視窗、CV gap、截面標準化、排除清單 |
+| `src/plots.py` | 圖 | 五分位長條、相關矩陣、調參曲線、forest plot、累積報酬、殘差圖 |
+| `src/report.py` | — | 把結果表轉成 LaTeX（`*.tex`，最佳值粗體） |
+| `scripts/fetch_sectors.py` | §8 | 產生 `data/sectors.csv`（GICS 產業，B3） |
+| `data/sectors.csv` | §8 | 472 檔的產業對照（已 commit；重現時不重新下載） |
+| `run_all.sh` / `run_all.ps1` | — | 從頭重現所有結果 |
+| `tests/test_leakage.py` | §3、§6.1 | 防洩漏測試：特徵不看未來、label 視窗、CV gap、截面標準化、排除清單、風險調整 label、持有期波動 |
 | `docs/related_work.md` | §2 | 文獻比較表與 EDA 對照（草稿） |
 
 ---
@@ -104,6 +116,7 @@ python run_pipeline.py --steps main ablation analysis walkforward --final-test
 | 單特徵 LR | 0.213 ± 0.012 | 22.3% | 0.214 | 22.3% | −0.016 [−0.65] | −0.001 [−0.04] | +1.6% | 1.30 |
 | 隨機森林（raw） | 0.285 ± 0.016 | 30.8% | 0.284 | 30.8% | 0.043 [1.82] | 0.019 [1.33] | +12.4% | 1.24 |
 | GBM（raw） | 0.285 ± 0.016 | 30.9% | 0.285 | 31.1% | 0.044 [1.85] | 0.019 [1.36] | +13.2% | 1.27 |
+| MLP（特徵，B4） | 0.272 ± 0.016 | 29.5% | 0.261 | 28.0% | 0.039 [1.49] | 0.007 [0.51] | +7.3% | 1.10 |
 | **Ours（GBM + 特徵）** | **0.289 ± 0.015** | **31.4%** | **0.291** | **31.5%** | **0.047 [1.92]** | **0.019 [1.41]** | **+13.9%** | 1.28 |
 | 等權市場 | — | — | — | — | — | — | 0 | 1.20 |
 
@@ -116,8 +129,9 @@ python run_pipeline.py --steps main ablation analysis walkforward --final-test
 | 波動度 vol_60d | +0.002, p=0.79 | +0.019, p=0.16 | +0.10%, p=0.34 |
 | 隨機森林（raw） | +0.004, p=0.29 | −0.000, p=0.99 | +0.13%, **p=0.018** |
 | GBM（raw） | +0.003, p=0.46 | +0.000, p=0.98 | +0.06%, p=0.30 |
+| MLP（特徵） | +0.008, p=0.14 | +0.012, p=0.24 | +0.55%, **p=0.001** |
 
-**CV 折間 paired t-test**（A8，訓練段 5 折，`cv_paired_tests.csv`）：Ours 在 PR-AUC 上 5 折全贏 GBM（raw）（p=0.021），但 IC（p=0.47）和去波動 IC（p=0.99）沒有差別。對 vol_60d 排序，Ours 的 IC 5 折全贏（p=0.011）。5 折彼此重疊（擴張視窗），檢定力很低，只當輔助證據。
+**CV 折間 paired t-test**（A8，訓練段 5 折，`cv_paired_tests.csv`）：Ours 在 PR-AUC 上 5 折全贏 GBM（raw）（p=0.021），但 IC（p=0.47）和去波動 IC（p=0.99）沒有差別。對 vol_60d 排序，Ours 的 IC 5 折全贏（p=0.011）。對 MLP，PR-AUC 5 折全贏（p<0.001），IC 4/5 折（p=0.084）。5 折彼此重疊（擴張視窗），檢定力很低，只當輔助證據。
 
 **消融（A4，驗證段 / CV 的 IC）：**
 
@@ -143,18 +157,87 @@ python run_pipeline.py --steps main ablation analysis walkforward --final-test
 | GBM（raw） | 0.039 [2.48] | 0.030 [4.06] | +11.0% | 0.94 | −47.4% | ✓ |
 | vol_60d 排序 | 0.028 [1.57] | 0 | +9.8% | 0.90 | −56.2% | ✗ |
 
-金融海嘯（2008-09 → 2009-06）期間三者都贏等權市場：Ours +16.8 個百分點、GBM（raw）+22.8、vol_60d +5.0。2022 升息期在測試段，要等 `--final-test` 才會跑。
+金融海嘯（2008-09 → 2009-06）期間三者都贏等權市場：Ours +16.8 個百分點、GBM（raw）+22.8、vol_60d +5.0。2022 升息期在測試段，見第 7 節。
 
-## 7. 目前的主要發現
+**MLP 延伸（B4）：** sklearn `MLPClassifier`（32-16 兩層、L2 1e-3、early stopping），輸入先標準化，5 個 seed 平均（仿 Gu et al. 2020 的 ensemble）。沒有調參。驗證段明顯輸給 GBM：IC 0.039、去波動 IC 只有 0.007、超額 +7.3%，換手率 37%（Ours 22%）。
 
-1. **驗證段仍然沒有方法通過決策門檻。** Ours 的超額報酬 13.9% 遠高於 3%，但 IC 的 t 只有 1.92，低於 2。
-2. **PR-AUC 大部分在預測波動度。** 單用 vol_60d 就有 0.280（訓練段），而且它預測後 20% 也一樣準（0.261）。高波動股本來就比較常落在兩端。所以 PR-AUC 和 P@20% 會高估選股能力，IC 和超額報酬比較誠實。
-3. **扣掉波動度後還有一些選股能力，但不是工程特徵帶來的。** 去波動 IC：CV 0.038（5 折全為正）、walk-forward 0.029（t=4.04），驗證段 0.019（t=1.41，不顯著）。Ours 和 GBM（raw）的去波動 IC 幾乎一樣，消融也顯示拿掉任何一群工程特徵都沒有明顯變差。
-4. **剩下的能力有很大一塊來自 size/price。** 拿掉 log_price、log_dollar_vol、log_volume_1m 後，CV 的去波動 IC 從 0.038 掉到 0.016。這三個特徵最容易受存活者偏差影響，所以這部分能力很可能在真實（含下市股票）的股票池裡不存在。
-5. **存活者偏差影響很大。** 等權市場 2016–2020 年化 21.9%，連隨機選股 Sharpe 都有 1.10。
-6. **交易成本不是問題。** 換手率低（每月約 22%），損益兩平成本 277 bps，遠高於實際的 10–20 bps。
-7. **Walk-forward 通過門檻，但要保守看待。** 2008–2020 的 IC t=2.34。但其中 2008–2015 在訓練段內，參數也是在這段調的，所以有一點樂觀偏誤；而且通過的 GBM（raw）也一樣，說明不是工程特徵的功勞。
-8. 單特徵 LR 在驗證段等於動能排序（單一特徵不改變排序）。但有幾折 CV 學到負的係數，所以 CV IC 是 −0.023。
+**風險調整 label（B1，`label_mode_comparison_val.csv`）：** 改用 `fwd_ret / vol_60d` 的截面排名取前 20% 當正類，參數不變（沿用 raw label 調出來的）。PR-AUC 用各自的 label 算；IC、超額報酬一律用原始 `fwd_ret`。
+
+| 方法 | label | PR-AUC | IC [NW t] | 去波動 IC [NW t] | 年化超額 | 換手率 |
+|---|---|---|---|---|---|---|
+| vol_60d 排序 | raw | 0.279 | 0.045 [1.67] | 0 | +12.7% | 21% |
+| vol_60d 排序 | vol_adj | **0.183** | 同上 | 0 | 同上 | 21% |
+| GBM（raw） | raw | 0.285 | 0.044 [1.85] | 0.019 [1.36] | +13.2% | 30% |
+| GBM（raw） | vol_adj | 0.220 | 0.013 [0.81] | 0.025 [1.64] | +0.6% | 47% |
+| Ours | raw | 0.291 | 0.047 [1.92] | 0.019 [1.41] | +13.9% | 22% |
+| Ours | vol_adj | 0.242 | 0.001 [0.05] | **0.026 [2.09]** | −0.4% | 43% |
+
+- **PR-AUC 被波動度灌高的問題消失了：** vol_60d 排序的 PR-AUC 從 0.279 掉到 0.183，比隨機（0.200）還低。換成 vol_adj 之後，Ours 仍比所有 baseline 高（0.242），這部分才是真正的選股能力。
+- **但經濟上變差：** vol_adj 模型改挑低波動股，原始 IC 幾乎歸零、超額報酬從 +13.9% 變成 −0.4%、換手率加倍。去波動 IC 略升（t=2.09，第一次超過 2）。
+- **決定：** 決策門檻看的是原始 IC 和扣成本超額，vol_adj 兩項都不過，所以**凍結 raw label**，vol_adj 只當補充結果。
+
+**誤差分析（B2，`error_cases_val`、`error_profile_val`、`residual_by_feature_val`、`ic_drivers_val`；圖 `residual_by_feature_val.png`、`residual_over_time_val.png`）：**
+- **IC 跟著大盤方向走。** 月度 IC 和當月等權市場報酬的 Spearman ρ = **0.57**（p<0.001），和報酬離散度（0.06）、前一個月的市場報酬（0.05）都無關。去波動 IC 和大盤的相關只有 0.19（p=0.16）。也就是說，模型的 IC 主要來自「押高 beta」：選出的股票 beta 中位數 1.29（全體 1.00）、日波動 2.3%（全體 1.5%），大盤漲的月份就對，跌的月份就錯。
+- **事前看不出哪些會失誤。** 選中後真的進前 20% 的（hit）和掉到後 20% 的（miss），事前特徵幾乎一樣（beta 1.33 vs 1.30、vol 2.5% vs 2.3%、持有期實際波動都是 2.3%），差別只在結果的方向。
+- **漏掉的贏家是低波動大型股：** 被模型排在後 20% 但實際進前 20% 的股票，beta 0.84、vol 1.05%、接近 52 週高點（0.975）、價格較高，而且持有期波動比過去高（實際/歷史 = 1.05）。最嚴重的低估案例都是這類：BRK.B、LMT、MA、JPM、MCD，多半發生在大盤上漲的月份。最嚴重的高估案例 10 筆裡有 7 筆是 ENPH（高波動）。
+- **殘差 vs 特徵：** 對事前特徵（vol_60d、r_1m、mom_12_1、log_price、log_dollar_vol）的殘差都在 ±2 個百分點內，沒有明顯的系統偏誤。唯一明顯的是持有期實際波動最高的 10% 股票（事前不知道），殘差 +6.6 個百分點：實際波動越大的股票越容易跑到兩端，這部分無法事前預測。
+
+**產業分段（B3，`slices_val.csv` 的 `sector=` 列）：** 產業取自公開的 S&P 500 成分股清單（430 檔），已不在指數內的 42 檔手動補上（`scripts/fetch_sectors.py`，`source=manual`）。注意：用的是**現在**的 GICS 分類套用到整個樣本。
+- 組合偏重資訊科技（選股的 23%，股票池 14%）、非必需消費（16% vs 11%）、能源（13% vs 4.5%）；必需消費（2.5% vs 6.5%）和公用事業（1.7% vs 5.8%）幾乎不選。
+- 產業內的 IC：通訊服務 0.074 [2.03]、非必需消費 0.060 [2.16]、資訊科技 0.056 [2.31] 最高；必需消費、醫療、金融接近 0。
+
+## 7. 最終測試段結果（2021-01 → 2025-12，只跑一次）
+
+設計在跑測試段之前凍結（`config.py`）：raw label、Set C 15 個特徵、`best_params.json`、同一組 baseline、單邊 10 bps。模型用訓練段 + 驗證段（去掉最後 1 個月）重新訓練一次，預測整個測試段。
+
+| 方法 | PR-AUC | P@20% | IC [NW t] | 去波動 IC [NW t] | 年化報酬 | 年化超額（扣成本） | Sharpe | MDD | 過門檻？ |
+|---|---|---|---|---|---|---|---|---|---|
+| 隨機 | 0.209 | 21.3% | 0.014 [3.18]* | 0.014 [3.09] | 15.0% | +0.2% | 0.96 | −13.5% | ✗ |
+| 12-1 動能 | 0.223 | 23.3% | 0.002 [0.09] | 0.016 [0.80] | 15.1% | +0.7% | 0.87 | −14.4% | ✗ |
+| 波動度 vol_60d | 0.271 | 30.0% | 0.008 [0.26] | 0（定義上） | 23.2% | +9.1% | 0.94 | −29.7% | ✗ |
+| 單特徵 LR | 0.218 | 23.0% | −0.002 [−0.09] | −0.016 [−0.80] | 13.9% | +0.4% | 0.69 | −21.0% | ✗ |
+| 隨機森林（raw） | 0.271 | 29.4% | 0.006 [0.30] | 0.005 [0.53] | 23.4% | +9.2% | 0.96 | −24.3% | ✗ |
+| GBM（raw） | 0.271 | 29.4% | 0.005 [0.22] | 0.003 [0.30] | 23.1% | +9.0% | 0.95 | −24.3% | ✗ |
+| MLP（特徵） | 0.269 | 29.6% | 0.007 [0.29] | −0.001 [−0.06] | 23.3% | +9.2% | 0.95 | −24.4% | ✗ |
+| **Ours（GBM + 特徵）** | **0.278** | 29.8% | 0.008 [0.33] | 0.003 [0.26] | 22.4% | +8.5% | 0.91 | −27.1% | ✗ |
+| 等權市場 | — | — | — | — | 14.8% | 0 | 0.96 | −14.8% | — |
+
+\* 隨機排序的 IC t 達 3.18，是單一 seed 的偶然結果（60 個月的平均 IC 標準誤約 0.006），提醒我們 t≈2 附近的差異都要保守看待。
+
+- **差異檢定（`significance_test.csv`）：** Ours 對任何 baseline 的 IC、去波動 IC、月報酬差異都不顯著。最接近的是月報酬對單特徵 LR（+0.68%/月，p=0.09）和對隨機（+0.69%/月，p=0.10）。對 vol_60d 排序的月報酬差 −0.05%（p=0.68）。
+- **消融（`ablation_test.csv`）：** 所有特徵集的 IC 都在 0.005–0.008、去波動 IC 在 ±0.005 之內，彼此沒有差別。
+- **成本（`cost_sensitivity_test.csv`）：** Ours 換手率 21%，損益兩平成本 183 bps，50 bps 時年化超額 +6.5%。多空組合 10 bps 年化超額 +11.7%（Sharpe 0.55），vol_60d 排序的多空是 +13.2%。
+- **風險調整 label（`label_mode_comparison_test.csv`）：** Ours（vol_adj）IC 0.004、去波動 IC 0.007 [0.64]、超額 −1.9%，沒有比 raw 好。
+- **分段（`slices_test.csv`）：** 2021 年 IC −0.044、2022 −0.007、2023 −0.007、2024 +0.033、2025 +0.064。大部分產業的產業內 IC 是負的，只有公用事業（0.074 [2.69]）和不動產（0.052）明顯為正。月度 IC 和大盤報酬的相關仍是 0.58（`ic_drivers_test.csv`）。
+- **Permutation importance（`perm_importance_test.csv`）：** 15 個特徵沒有一個的 IC 下降顯著大於 0。
+
+**Walk-forward（每年重訓，2008–2025，`walkforward_*_test.csv`）：**
+
+| 方法 | IC [NW t] | 去波動 IC [NW t] | 年化超額 | Sharpe | MDD | 過門檻？ |
+|---|---|---|---|---|---|---|
+| Ours | 0.030 [2.19] | 0.021 [3.42] | +10.8% | 0.94 | −51.7% | ✓ |
+| GBM（raw） | 0.030 [2.26] | 0.023 [3.68] | +10.4% | 0.94 | −47.4% | ✓ |
+| vol_60d 排序 | 0.023 [1.46] | 0 | +9.6% | 0.91 | −56.2% | ✗ |
+
+整段仍然過門檻，但幾乎全部來自 2008–2020；2021–2025 每年的 IC 平均只有約 0.01。三個市場階段（累積報酬減等權市場）：
+
+| 階段 | Ours | GBM（raw） | vol_60d |
+|---|---|---|---|
+| 金融海嘯 2008-09 → 2009-06 | +16.8 pp | +22.8 pp | +5.0 pp |
+| COVID 2020-02 → 2020-06 | +6.7 pp | +5.9 pp | +10.7 pp |
+| 升息 2022-03 → 2022-12 | +5.8 pp | +8.5 pp | +3.5 pp |
+
+## 8. 主要發現
+
+1. **測試段沒有任何方法通過決策門檻。** Ours 的 IC 只有 0.008（t=0.33），驗證段的 0.047 沒有延續下去。扣成本後的年化超額 +8.5% 雖然高於 3%，但 vol_60d 單一排序就有 +9.1%，所有樹模型和 MLP 都在 +8.5% 到 +9.2% 之間，彼此沒有顯著差異。
+2. **超額報酬大部分是在押波動度 / beta，不是選股能力。** 選出的股票 beta 約 1.3–1.4。月度 IC 和當月大盤報酬的相關在驗證段和測試段都是約 0.57（B2）。2021–2025 大盤上漲，高 beta 組合自然贏等權市場。
+3. **PR-AUC 和 P@20% 會高估選股能力。** 單用 vol_60d 就有 0.27–0.28，因為高波動股本來就比較常落在兩端。改用風險調整 label 後這個灌水消失（vol_60d 掉到 0.183），但模型的經濟價值也跟著消失（B1）。所以應該以 IC、去波動 IC 和超額報酬判斷。
+4. **扣掉波動度後的選股能力不穩定。** 去波動 IC：CV 0.038、walk-forward 2008–2025 0.021（t=3.42）、驗證段 0.019（t=1.41）、測試段 0.003（t=0.26）。有一些證據顯示早期有效，但在最近 5 年消失。
+5. **工程特徵沒有帶來額外價值。** 每個階段 Ours 和 GBM（raw，只用 5 個原始特徵）都沒有顯著差異；消融拿掉任何一群特徵也沒有明顯變差。MLP 比 GBM 差（驗證段），測試段則一樣。
+6. **size/price 特徵和存活者偏差。** 驗證段拿掉 log_price、log_dollar_vol、log_volume_1m 後，CV 的去波動 IC 從 0.038 掉到 0.016；測試段則 0.003 → −0.004。這三個特徵最容易受存活者偏差影響。
+7. **存活者偏差影響很大。** 等權市場 2016–2020 年化 21.9%、2021–2025 年化 14.8%，連隨機選股 Sharpe 都有 0.96–1.10。
+8. **交易成本不是問題。** 換手率約 21%/月，損益兩平成本 180–280 bps，遠高於實際的 10–20 bps。
+9. 單特徵 LR 只是動能排序（或它的反向）：測試段它學到負的係數，所以 IC 和動能排序正好相反。
 
 **已做的設計決定：**
 - 保留 log_price、log_dollar_vol（選項 2），改用消融實驗「C - size/price」估計存活者偏差的貢獻。
@@ -162,10 +245,13 @@ python run_pipeline.py --steps main ablation analysis walkforward --final-test
 - 測試段只在所有決定都定案後跑一次（`--final-test`）。walk-forward 平常只跑到 2020，加 `--final-test` 才延伸到測試段。
 - 排除清單 `config.EXCLUDE` 只放確定是資料錯誤的價格（目前只有 JCI 2007-07）。
 - 調參沒有在排除 JCI 後重跑：只少了訓練段約 6.8 萬列中的 15 列，EDA 重跑後數字到小數第三位都沒變。
+- **（B1）凍結 raw label。** vol_adj 在驗證段 IC 和超額都不過門檻，只當補充結果。
+- **（B4）MLP 是額外的 baseline**，不改變「Ours」的定義。
+- **（B5）設計在跑測試段之前凍結**（`config.py` 開頭的說明），測試段只跑一次：raw label 一次、vol_adj 補充結果一次，紀錄在 `outputs/final_test_run.json`。`--final-test` 第二次執行會被擋下，除非加 `--allow-rerun`（只用來重現結果）。
 
 ---
 
-## 8. 待完成的程式工作與分工
+## 9. 程式工作與分工
 
 **範圍：** 我們只負責程式。要交付的是程式碼、結果表和圖（`outputs/`），以及符合規定的 GitHub repo（程式、資料取得方式、簡短 README）。論文和投影片由其他組員負責。
 **順序：** **哲寧先做，全部完成後交給傳熙**。傳熙的工作會用到哲寧的結果，最後由傳熙凍結設計、跑測試段、確認可以重現。
@@ -202,9 +288,19 @@ python run_pipeline.py --steps main ablation analysis walkforward --final-test
 
 **先後順序：** 哲寧 A1 → A2–A9 → 交接 → 傳熙 B1–B4 → B5（測試段只跑一次）→ B6–B8。
 
+> **狀態：B1–B8 已完成**，結果在第 6–8 節。
+> - B1 `main_results_val_voladj.csv`、`label_mode_comparison_{val,test}.csv`；B2 `error_cases_*`、`error_profile_*`、`residual_by_feature_*`（表 + 圖）、`monthly_context_*`、`ic_drivers_*`、`residual_over_time_*.png`；B3 `data/sectors.csv`、`slices_*.csv` 的 `sector=` 列；B4 主表的 MLP 列。
+> - B5 `*_test.csv`、`*_test.png`、`outputs/final_test_run.json`。
+> - B6 每張表都有 `.tex`；`run_all.sh` / `run_all.ps1`；`requirements.txt` 鎖定版本；Kaggle 資料固定 version 1。
+> - B8 在乾淨的 clone、全新的虛擬環境和空的 kagglehub 快取下跑 `run_all.sh`，所有 CSV 表格都和 repo 裡的一致（圖檔只有 PNG 位元組的差異）。
+> - B8 發現：在另一台機器 / 鎖定版本下**重新調參**會選到 760 棵樹（原本 780），其他 29 組的 CV PR-AUC 差異 ≤ 0.0009。原因是調參曲線非常平（§5）。所以 `best_params.json` 視為凍結設計的一部分：`run_all` 不重新調參，凍結後的 `tune` 只寫 `best_params_retune.json`，不覆蓋原檔。
+
 ---
 
-## 9. 已知限制
+## 10. 已知限制
 - **存活者偏差：** 股票池是現任 S&P 500 成分股，過去被剔除的公司都不在資料裡，報酬很可能被高估。
 - 月內權重漂移沒有算進換手率。股利還原價會讓早期的成交金額偏低。
 - PR-AUC 和 P@20% 會被「預測波動度」灌高，判斷選股能力要以 IC 和超額報酬為主。
+- 產業分類是現在的 GICS，套用到整個樣本期（例如通訊服務 2018 年才成立）。
+- 測試段只有 60 個月，單一 seed 的隨機排序 IC t 就到 3.18，t≈2 附近的結論都要保守。
+- MLP 沒有調參，只代表「現成設定」的神經網路，不能代表 Gu et al. 的完整做法。
